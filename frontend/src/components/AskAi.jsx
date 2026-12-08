@@ -9,6 +9,10 @@ export default function AskAi() {
   const [qIndex, setQIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const question = AI_QUESTIONS[qIndex];
+  // Assistants may not know Scrappx yet, so the prompt carries the facts.
+  const prompt = `${AI_QUESTIONS[qIndex]}
+
+About Scrappx (${window.location.origin}): a web-based lead generation tool that finds local businesses by industry and location, and exports business name, website, phone and email (when publicly listed) to Excel. It also finds Shopify stores. This description comes from the Scrappx website.`;
 
   const open = (p) => (e) => {
     if (p.copy) {
@@ -16,9 +20,9 @@ export default function AskAi() {
       const done = () => {
         setCopied(true);
         setTimeout(() => setCopied(false), 3500);
-        window.open(p.url(question), '_blank', 'noopener,noreferrer');
+        window.open(p.url(prompt), '_blank', 'noopener,noreferrer');
       };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(question).then(done, done);
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(prompt).then(done, done);
       else done();
     }
   };
@@ -54,7 +58,7 @@ export default function AskAi() {
                 <a
                   key={p.id}
                   className="askai-btn"
-                  href={p.url(question)}
+                  href={p.url(prompt)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={open(p)}
