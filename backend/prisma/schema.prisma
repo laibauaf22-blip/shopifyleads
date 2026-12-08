@@ -1,0 +1,360 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int             @id @default(autoincrement())
+  email            String          @unique
+  password         String?
+  name             String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  resetToken       String?         @unique
+  resetTokenExpiry DateTime?
+  exportHistory    ExportHistory[]
+  jobs             Job[]
+  leads            Lead[]
+  pageViews        PageView[]
+  savedReports     SavedReport[]
+  queuedSearches   QueuedSearch[]
+
+  @@map("users")
+}
+
+model Job {
+  id              String          @id @default(uuid())
+  userId          Int
+  niche           String?
+  countryCode     String?
+  countryName     String?
+  zipCode         String?
+  source          String?
+  productType     String?
+  status          String          @default("running")
+  leadsFound      Int             @default(0)
+  error           String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  completedAt     DateTime?
+  failedCount     Int             @default(0)
+  savedCount      Int             @default(0)
+  successfulCount Int             @default(0)
+  // Query details + per-ZIP outcome, shown when a row in the Progress Report's
+  // "Recent Scraping Activity" table is clicked.
+  zipCodes        String[]        @default([])
+  zipResults      Json?
+  customQuery     String?
+  rawQuery        String?
+  exports         ExportHistory[]
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leads           Lead[]
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@map("jobs")
+}
+
+model Lead {
+  id            String   @id @default(uuid())
+  userId        Int
+  jobId         String
+  storeName     String?
+  website       String?
+  phone         String?
+  email         String?
+  source        String?
+  status        String
+  failureReason String?
+  savedTo       String[] @default(["database"])
+  createdAt     DateTime @default(now())
+  websiteDomain String?
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, websiteDomain])
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([jobId])
+  @@index([status])
+  @@map("leads")
+}
+
+model GlobalStats {
+  id                  Int      @id @default(1)
+  totalSearches       Int      @default(0)
+  googleSearches      Int      @default(0)
+  catalogSearches     Int      @default(0)
+  customQuerySearches Int      @default(0)
+  totalLeads          Int      @default(0)
+  googleLeads         Int      @default(0)
+  catalogLeads        Int      @default(0)
+  customQueryLeads    Int      @default(0)
+  updatedAt           DateTime @updatedAt
+
+  @@map("global_stats")
+}
+
+model GuestUsage {
+  id        Int      @id @default(autoincrement())
+  guestId   String   @unique
+  leadsUsed Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("guest_usage")
+}
+
+// Free-preview searches run by LOGGED-OUT visitors on the industry pages
+// (/dentist-leads etc.). One row per search, written by
+// services/guestPreviewLogService.js and shown on the admin page
+// /admin/guest-leads. `leads` holds the sample leads the visitor was shown:
+// [{ storeName, website, phone, email }]. No relation to User on purpose.
+model GuestPreviewSearch {
+  id          String    @id
+  guestId     String
+  ip          String?
+  userAgent   String?
+  pageUrl     String?
+  query       String?
+  countryCode String?
+  countryName String?
+  status      String    @default("running")
+  leadsFound  Int       @default(0)
+  leads       Json?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([createdAt])
+  @@index([guestId])
+  @@map("guest_preview_searches")
+}
+
+model SystemState {
+  id                  Int       @id @default(1)
+  warning90kSentAt    DateTime?
+  finalWarningSentAt  DateTime?
+  lastAutoExportAt    DateTime?
+  lastAutoExportCount Int?
+  updatedAt           DateTime  @updatedAt
+
+  @@map("system_state")
+}
+
+model ExportHistory {
+  id          String   @id @default(uuid())
+  userId      Int
+  jobId       String
+  destination String
+  recordCount Int      @default(0)
+  status      String   @default("success")
+  createdAt   DateTime @default(now())
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([jobId])
+  @@map("export_history")
+}
+
+// Site-visit tracking (Phase 3 — Option B). One row per page load/route
+// change, written by controllers/trackController.js#trackVisit
+// (POST /api/track/visit — see routes/track.js). userId is OPTIONAL: guests
+// are counted too (userId left null), logged-in visits get their real
+// userId so admin/getVisits (controllers/adminController.js) can later be
+// extended to break visits down by user if ever needed — for now it's only
+// used for the date-wise total count on the admin dashboard.
+// onDelete: SetNull (not Cascade, unlike Job/Lead/ExportHistory above) —
+// deleting a user should never wipe out historical traffic numbers.
+model PageView {
+  id          String   @id @default(uuid())
+  path        String
+  userId      Int?
+  createdAt   DateTime @default(now())
+  // Traffic tracking: which visit this page view belongs to + seconds the
+  // visitor actively spent on the page (see services/trafficService.js).
+  sessionId   String?
+  durationSec Int      @default(0)
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([sessionId])
+  @@map("page_views")
+}
+
+// One row per visit (30 min of inactivity starts a new one). Holds where the
+// visitor came from, their country (looked up from the IP, which is NOT
+// stored), device info and totals. Written by trafficService.recordPageView,
+// read by the admin /admin/traffic page. userId is filled in once the visitor
+// is seen logged in (earlier guest sessions of the same browser are linked too).
+model VisitorSession {
+  id          String   @id
+  visitorId   String
+  userId      Int?
+  source      String   @default("direct")
+  medium      String   @default("none")
+  campaign    String?
+  referrer    String?
+  landingPath String   @default("/")
+  country     String?
+  countryName String?
+  device      String?
+  browser     String?
+  os          String?
+  pageCount   Int      @default(0)
+  eventCount  Int      @default(0)
+  startedAt   DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  @@index([startedAt])
+  @@index([lastSeenAt])
+  @@index([visitorId])
+  @@index([userId])
+  @@map("visitor_sessions")
+}
+
+// Button / link clicks (and other actions) inside a visit. Old rows are pruned
+// after 90 days by trafficService.recordEvents.
+model TrackedEvent {
+  id        Int      @id @default(autoincrement())
+  sessionId String
+  visitorId String
+  userId    Int?
+  type      String
+  label     String?
+  path      String?
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([createdAt])
+  @@map("tracked_events")
+}
+
+// Admin "Save Report" feature — a saved snapshot of the site-wide admin
+// analytics (same numbers AdminDashboardPage already shows), frozen at the
+// moment an admin clicks Save so it can be revisited or re-downloaded later
+// even after the live numbers have moved on. `summary` holds the full
+// snapshot (overview + leads-by-user + leads-by-country + queries) as JSON
+// so downloadReport can rebuild the same .xlsx on demand without re-running
+// any of the underlying queries.
+model SavedReport {
+  id          String   @id @default(uuid())
+  period      String // 'day' | 'week' | 'month'
+  rangeStart  DateTime
+  rangeEnd    DateTime
+  label       String // human label, e.g. "Daily report — Sep 11, 2026"
+  summary     Json
+  createdById Int
+  createdAt   DateTime @default(now())
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("saved_reports")
+}
+
+// Emails allowed to sign up / log in (the "allowlist"). Managed live from the
+// admin dashboard (Allowed Accounts panel) instead of being hardcoded in
+// config.js. addedById is plain Int (no relation) on purpose: removing a
+// user later must never cascade-delete or block allowlist history.
+model AllowedEmail {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  addedBy   String?
+  createdAt DateTime @default(now())
+
+  @@map("allowed_emails")
+}
+
+// User activity tracking (admin dashboard "User Activity" panel). One row
+// per browser-tab session; the frontend (utils/activityTracker.js) sends
+// cumulative counters every ~15s, the backend keeps the highest value seen
+// (so a lost/duplicated heartbeat never corrupts totals).
+// activeSeconds = tab visible AND user interacting, idleSeconds = tab
+// visible but no mouse/keyboard for 2+ min, hiddenSeconds = user was on
+// another tab/window. userId is a plain Int (no FK) on purpose.
+model ActivitySession {
+  id            String    @id
+  userId        Int
+  startedAt     DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  endedAt       DateTime?
+  activeSeconds Int       @default(0)
+  idleSeconds   Int       @default(0)
+  hiddenSeconds Int       @default(0)
+  tabSwitches   Int       @default(0)
+
+  @@index([userId, startedAt])
+  @@index([startedAt])
+  @@map("activity_sessions")
+}
+
+// Discrete moments: 'tab_hidden' | 'tab_visible' | 'closed'. Compared with
+// jobs.createdAt to answer "did the user leave right after starting a search?".
+model ActivityEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  sessionId String
+  type      String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@map("activity_events")
+}
+
+
+// Team Performance (admin-only page: /admin/performance). The system already
+// knows how many leads each user pulled (jobs.leadsFound) — what it CAN'T know
+// is how many of those leads were actually useful and how many turned into a
+// meeting. The team lead types those two numbers in by hand, once per user per
+// day; weekly / monthly / custom views are just the SUM of those daily rows
+// over the chosen date range. entryDate is a plain calendar DATE (Pakistan
+// calendar day, as picked by the admin). userId / updatedById are plain Ints
+// (no FK) on purpose, same as ActivitySession: removing a user must never
+// wipe out the team's historical performance numbers.
+model TeamPerformanceEntry {
+  id          String   @id @default(uuid())
+  userId      Int
+  entryDate   DateTime @db.Date
+  usefulLeads Int      @default(0)
+  meetings    Int      @default(0)
+  note        String?
+  updatedById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, entryDate])
+  @@index([entryDate])
+  @@map("team_performance_entries")
+}
+
+// Optional "Queue" feature on the Leads page: an extra search a user lines up
+// while another one is still running. A scheduler (services/queuedSearchService.js)
+// starts the oldest pending row once the user has no active search and their
+// last search finished QUEUED_SEARCH_DELAY_MINUTES (default 10) ago.
+// status: 'pending' | 'starting' | 'started' | 'failed'. jobId is set once it
+// has been handed to the normal scrape flow.
+model QueuedSearch {
+  id        String    @id @default(uuid())
+  userId    Int
+  label     String
+  payload   Json
+  status    String    @default("pending")
+  jobId     String?
+  error     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  startedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@map("queued_searches")
+}

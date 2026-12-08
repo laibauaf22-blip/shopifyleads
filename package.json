@@ -1,0 +1,8 @@
+{
+  "name": "shopify-leads-app",
+  "private": true,
+  "scripts": {
+    "heroku-postbuild": "cd frontend && npm install && npm run build && cd ../backend && npm install && npx prisma generate",
+    "start": "cd backend && npm start"
+  }
+}

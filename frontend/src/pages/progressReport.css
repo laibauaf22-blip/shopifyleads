@@ -1,0 +1,1287 @@
+/* Progress Report page — uses the same CSS variables already defined in
+   styles.css (:root), so it stays on-theme without duplicating colors. */
+
+.pr-page {
+  /* Was 140px — reserved for a hero/banner section this layout never
+     actually has. The site-header above is `position: sticky` (already
+     part of normal document flow, ~86px tall on its own), so this extra
+     140px on top of that left a large blank gap before any real content
+     (the greeting pill / page title) on every page that uses this shared
+     .pr-page wrapper: Progress Report, Admin Dashboard, Search History,
+     and the admin user-detail page. 32px is just a normal breathing-room
+     gap below the floating nav pill, matching spacing used elsewhere on
+     the site.
+  */
+  padding: 32px 0 80px;
+  min-height: 60vh;
+}
+
+.pr-admin-greeting {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, rgba(94, 234, 212, 0.12), rgba(167, 139, 250, 0.12));
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pr-admin-greeting-emoji {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pr-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.pr-page-head h1 {
+  font-size: 34px;
+  margin: 0 0 6px;
+  color: var(--ink);
+  background: linear-gradient(120deg, var(--ink) 0%, var(--brand-dark, var(--teal)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.pr-page-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pr-page-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pr-range-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 2px 10px rgba(21, 15, 46, 0.05);
+}
+
+.pr-range-pill svg { width: 15px; height: 15px; color: var(--muted); }
+
+/* Wrapper for the clickable range pill + its dropdown menu. */
+.pr-range-dropdown {
+  position: relative;
+}
+
+.pr-range-pill-btn {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pr-range-pill-btn:hover {
+  border-color: var(--brand-dark, var(--teal));
+}
+
+.pr-range-pill-chevron {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+  margin-left: 2px;
+}
+
+.pr-range-pill-chevron-open {
+  transform: rotate(180deg);
+}
+
+.pr-range-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 160px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 28px rgba(21, 15, 46, 0.14);
+}
+
+.pr-range-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pr-range-menu-item:hover {
+  background: var(--violet-light);
+}
+
+.pr-range-menu-item-active {
+  color: var(--brand-dark, var(--teal));
+  background: var(--violet-light);
+}
+
+/* The "Daily"/"Weekly"/"Monthly" label prefix inside the date pill (see
+   ProgressReportPage.jsx) — a small accent-colored chip so it visually
+   reads as the ACTIVE SELECTION that produced the date range next to it,
+   not just more plain text. */
+.pr-range-pill-tab {
+  color: var(--brand-dark, var(--teal));
+  font-weight: 700;
+}
+
+.pr-range-pill-sep {
+  color: var(--line);
+}
+
+.pr-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--violet-light);
+  border: 1px solid var(--violet-border);
+  color: var(--brand-dark, var(--teal));
+  font-weight: 600;
+  font-size: 13px;
+  box-shadow: 0 4px 14px rgba(139, 111, 239, 0.18);
+}
+
+.pr-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-green, var(--teal));
+  animation: pr-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pr-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.4); }
+}
+
+@keyframes pr-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Summary cards --- */
+.pr-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.pr-summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px 22px 20px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 2px 10px rgba(21, 15, 46, 0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  animation: pr-rise-in 0.45s ease both;
+}
+
+.pr-summary-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+}
+
+.pr-summary-card::after {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  opacity: 0.16;
+  z-index: -1;
+}
+
+.pr-summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(21, 15, 46, 0.12);
+}
+
+.pr-summary-card--sky::before { background: linear-gradient(90deg, var(--sky), #8ec8ff); }
+.pr-summary-card--sky::after { background: var(--sky); }
+.pr-summary-card--teal::before { background: linear-gradient(90deg, var(--teal), #a98bff); }
+.pr-summary-card--teal::after { background: var(--teal); }
+.pr-summary-card--coral::before { background: linear-gradient(90deg, var(--coral), #ffb385); }
+.pr-summary-card--coral::after { background: var(--coral); }
+.pr-summary-card--violet::before { background: linear-gradient(90deg, var(--violet), #c9b8ff); }
+.pr-summary-card--violet::after { background: var(--violet); }
+
+.pr-summary-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+}
+
+.pr-summary-icon svg { width: 20px; height: 20px; }
+
+.pr-summary-icon--sky { background: var(--sky-light); color: var(--sky); }
+.pr-summary-icon--teal { background: rgba(23, 184, 144, 0.14); color: var(--accent-green, var(--teal)); }
+.pr-summary-icon--coral { background: rgba(255, 138, 76, 0.14); color: var(--coral); }
+.pr-summary-icon--violet { background: var(--violet-light); color: var(--violet); }
+
+.pr-summary-label {
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.pr-summary-value {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.pr-summary-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pr-summary-trend svg { width: 13px; height: 13px; }
+
+.pr-summary-trend.is-up { color: var(--accent-green, var(--teal)); }
+.pr-summary-trend.is-down { color: var(--danger); }
+
+/* --- Generic card (3D "soft-lift" treatment: layered shadow + glassy top
+   highlight, consistent across every analytics card — Leads by User,
+   Serper Key Usage, Leads by Country, Leads by Source, etc.) --- */
+.pr-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
+  border: 1px solid rgba(21, 15, 46, 0.06);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 6px rgba(21, 15, 46, 0.05),
+    0 20px 34px -20px rgba(76, 45, 168, 0.28);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.pr-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 10px rgba(21, 15, 46, 0.07),
+    0 30px 46px -20px rgba(76, 45, 168, 0.34);
+}
+
+.pr-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.pr-card-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pr-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.pr-grid-2 {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.pr-grid-2 .pr-card { margin-bottom: 0; }
+
+/* Bug fix: .btn-show-more (styles.css) is white-on-transparent, made for
+   the dark leads-results panel on LeadsPage/CustomQueryPage. Reused here
+   inside .pr-card — which has a WHITE background (--card) — it rendered
+   as invisible white text on white. Recolor for dark-on-light instead,
+   scoped to this page only so the original dark-panel usage is untouched. */
+.pr-card .btn-show-more {
+  color: var(--ink);
+  background: rgba(21, 15, 46, 0.04);
+  border-color: var(--line);
+}
+
+.pr-card .btn-show-more:hover {
+  background: rgba(21, 15, 46, 0.07);
+}
+
+/* --- Tabs --- */
+.pr-tabs {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.pr-tab {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.pr-tab.is-active {
+  background: linear-gradient(120deg, var(--teal), var(--brand-dark, var(--teal)));
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(109, 74, 255, 0.35);
+}
+
+.pr-tabs--pill { background: var(--card); border-color: var(--line); }
+
+/* --- Chart --- */
+.pr-chart-card { min-height: 300px; }
+
+.pr-chart-svg {
+  width: 100%;
+  height: 230px;
+}
+
+/* --- Line/area chart (Total / Successful / Failed) --- */
+.pr-line {
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pr-line-total { stroke: var(--teal); }
+.pr-line-success { stroke: var(--accent-green, var(--teal)); stroke-width: 2; }
+.pr-line-failed { stroke: var(--coral); stroke-width: 2; }
+
+.pr-dot-total { fill: var(--teal); stroke: #fff; stroke-width: 2; transition: r 0.15s ease; }
+.pr-dot-success { fill: var(--accent-green, var(--teal)); stroke: #fff; stroke-width: 1.5; transition: r 0.15s ease; }
+.pr-dot-failed { fill: var(--coral); stroke: #fff; stroke-width: 1.5; transition: r 0.15s ease; }
+
+.pr-chart-hover-line {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+/* --- Custom hover tooltip (replaces the browser's plain black <title>
+   tooltip) --- */
+.pr-chart-canvas {
+  position: relative;
+}
+
+.pr-chart-tooltip {
+  position: absolute;
+  /* Was translate(-50%, calc(-100% - 14px)) — opened UPWARD from the anchor
+     point (near the very top of the chart's plot area), which put the
+     whole card above the chart's own top edge, overlapping the card title
+     and the Total/Successful/Failed legend row above it. Opening DOWNWARD
+     instead keeps it inside the chart's own drawing area (over the lines,
+     which is normal/expected for a tooltip) and off of any surrounding
+     text. */
+  transform: translate(-50%, 10px);
+  min-width: 168px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-shadow:
+    0 2px 6px rgba(21, 15, 46, 0.06),
+    0 16px 28px -14px rgba(76, 45, 168, 0.32);
+  pointer-events: none;
+  z-index: 5;
+  /* Fades/slides in instead of just popping into place. */
+  animation: pr-tooltip-in 0.12s ease-out;
+}
+
+@keyframes pr-tooltip-in {
+  from { opacity: 0; transform: translate(-50%, 4px); }
+  to { opacity: 1; transform: translate(-50%, 10px); }
+}
+
+/* Little arrow pointing from the tooltip card UP toward the hovered point
+   (tooltip now sits below its anchor — see the transform above), same
+   border/background so it reads as one continuous shape. */
+.pr-chart-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--card);
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+
+.pr-chart-tooltip-date {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.pr-chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 2px 0;
+  white-space: nowrap;
+}
+
+.pr-chart-tooltip-row + .pr-chart-tooltip-row {
+  margin-top: 1px;
+}
+
+.pr-chart-tooltip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pr-chart-tooltip-dot--total { background: var(--teal); }
+.pr-chart-tooltip-dot--success { background: var(--accent-green, var(--teal)); }
+.pr-chart-tooltip-dot--failed { background: var(--coral); }
+
+.pr-chart-tooltip-label {
+  flex: 1;
+}
+
+.pr-chart-tooltip-value {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pr-chart-legend--top {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+
+.pr-dot-line-total { background: var(--teal); }
+
+.pr-chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+
+.pr-chart-axis {
+  stroke: var(--line);
+  stroke-width: 1.25;
+}
+
+.pr-chart-ylabel {
+  font-size: 10.5px;
+  fill: var(--muted);
+  font-weight: 500;
+}
+
+/* --- Bar chart (replaces the old line/area chart) --- */
+.pr-bar-track {
+  fill: var(--bg);
+}
+
+.pr-bar {
+  transition: opacity 0.15s ease;
+}
+
+.pr-bar-success { fill: var(--teal); }
+.pr-bar-failed { fill: var(--coral); }
+
+.pr-bar-group { cursor: pointer; }
+.pr-bar-group.is-hover .pr-bar { opacity: 0.78; }
+.pr-bar-group.is-hover .pr-bar-track { fill: var(--violet-light, var(--bg)); }
+
+.pr-bar-total-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.pr-chart-dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.pr-chart-dot-success { fill: var(--teal); }
+.pr-chart-dot-failed { fill: var(--coral); }
+
+.pr-chart-xlabels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 11.5px;
+  padding: 0 36px 0 36px;
+}
+
+.pr-chart-legend {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
+
+.pr-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.pr-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.pr-dot-line-total { background: var(--violet); opacity: 0.6; }
+.pr-dot-line-success { background: var(--teal); }
+.pr-dot-line-failed { background: var(--coral); }
+
+/* --- Bars --- */
+.pr-bar-row { margin-bottom: 16px; }
+.pr-bar-row:last-child { margin-bottom: 0; }
+
+/* Leads-by-User rows are real <Link>s (see UsersComparisonBarChart.jsx) —
+   this undoes default <a> styling and gives a subtle hover affordance so
+   it still reads as clickable without looking like a normal text link. */
+.pr-bar-row--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pr-bar-row--link:hover {
+  background: rgba(76, 45, 168, 0.06);
+}
+
+.pr-bar-row--link:hover .pr-bar-row-head span:first-child {
+  text-decoration: underline;
+  text-decoration-color: rgba(21, 15, 46, 0.25);
+}
+
+.pr-bar-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ink);
+  margin-bottom: 7px;
+  font-weight: 500;
+}
+
+.pr-bar-row-head span:last-child {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pr-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(21, 15, 46, 0.09), rgba(21, 15, 46, 0.03));
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 4px rgba(21, 15, 46, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.pr-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.pr-fill-sky { background: linear-gradient(90deg, #8ec8ff, var(--sky)); }
+.pr-fill-teal { background: linear-gradient(90deg, #a98bff, var(--teal)); }
+.pr-fill-coral { background: linear-gradient(90deg, #ffb385, var(--coral)); }
+.pr-fill-violet { background: linear-gradient(90deg, #c9b8ff, var(--violet)); }
+
+.pr-rate-display {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16px;
+  background: linear-gradient(120deg, var(--teal), var(--brand-dark, var(--teal)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+/* --- Leads by Source donut --- */
+.pr-donut-card { display: flex; flex-direction: column; }
+
+.pr-donut-body {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+}
+
+.pr-donut-svg {
+  width: 160px;
+  height: 160px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 14px 22px rgba(76, 45, 168, 0.22)) drop-shadow(0 2px 4px rgba(21, 15, 46, 0.12));
+}
+
+.pr-donut-track { stroke: var(--bg); }
+
+.pr-donut-svg circle {
+  transition: stroke-dasharray 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Thin, semi-transparent arc drawn on top of the colored segments to fake
+   a light source hitting the ring from the upper-left — the classic
+   "glossy 3D ring" tell. Purely decorative, doesn't encode data. */
+.pr-donut-gloss {
+  pointer-events: none;
+}
+
+/* Center disc behind the value/label text — subtle radial gradient +
+   its own small drop shadow so the middle of the ring reads as a raised
+   coin/button rather than a flat cutout. */
+.pr-donut-center-disc {
+  filter: drop-shadow(0 3px 6px rgba(21, 15, 46, 0.1));
+}
+
+.pr-donut-center-value {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+
+.pr-donut-center-label {
+  font-size: 10.5px;
+  fill: var(--muted);
+  font-weight: 500;
+}
+
+.pr-donut-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.pr-donut-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.pr-donut-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-shadow:
+    inset 0 -1px 1px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(21, 15, 46, 0.15);
+}
+
+.pr-donut-legend-label { flex: 1; font-weight: 500; }
+.pr-donut-legend-pct { font-weight: 700; }
+
+.pr-skel-donut { height: 160px; width: 100%; }
+
+/* --- Recent activity table --- */
+.pr-table-wrap { overflow-x: auto; }
+
+/* --- Filter bar (QueriesTable.jsx): user / query / date, combinable. --- */
+.pr-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.pr-filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-width: 160px;
+  padding: 9px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.pr-filter-field:focus-within {
+  border-color: var(--teal);
+  background: var(--card);
+  box-shadow: 0 0 0 3px var(--violet-light);
+  color: var(--teal);
+}
+
+.pr-filter-field input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: none;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.pr-filter-field input::placeholder {
+  color: var(--muted);
+}
+
+.pr-filter-field-date {
+  flex: 0 1 180px;
+}
+
+.pr-filter-field-date input[type="date"] {
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pr-filter-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: var(--danger);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.pr-filter-clear:hover {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+@media (max-width: 640px) {
+  .pr-filters { flex-direction: column; align-items: stretch; }
+  .pr-filter-field-date { flex-basis: auto; }
+}
+
+/* Fixed-height scroll box used once "Show more searches" is clicked
+   (QueriesTable.jsx) — keeps a long expanded list inside its own
+   scrollable area instead of stretching the card/page height. Header row
+   stays pinned while scrolling so column labels are always visible. */
+.pr-table-scroll {
+  max-height: 480px;
+  overflow-y: auto;
+  border-radius: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.pr-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  z-index: 1;
+}
+
+.pr-table-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pr-table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pr-table-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 8px;
+}
+
+.pr-table-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Scrollable bar-row list — used by Leads by User (UsersComparisonBarChart)
+   and Serper Key Usage (SerperCreditsCard) once the row count grows past a
+   fixed number. Caps the card's height at roughly 6 rows tall and scrolls
+   internally for the rest, so a growing user list or an added Serper key
+   (or ten) never stretches the card / breaks the dashboard grid layout.
+   Same thin-scrollbar treatment as .pr-table-scroll above, just without
+   the sticky header (there isn't one here). A little right padding keeps
+   the scrollbar thumb from overlapping the bar percentage labels. */
+.pr-bar-list-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.pr-bar-list-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.pr-bar-list-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pr-bar-list-scroll::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 8px;
+}
+
+.pr-bar-list-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.pr-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13.5px;
+}
+
+.pr-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--line);
+  white-space: nowrap;
+}
+
+.pr-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pr-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.pr-table tbody tr:nth-child(even) {
+  background: var(--bg);
+}
+
+.pr-table tbody tr:hover {
+  background: var(--violet-light);
+}
+
+.pr-td-strong { font-weight: 600; }
+.pr-td-muted { color: var(--muted); }
+
+.pr-td-num { font-weight: 700; }
+.pr-td-success { color: var(--accent-green, var(--teal)); }
+.pr-td-failed { color: var(--danger); }
+
+.pr-source-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pr-source-google { background: var(--sky-light); color: var(--sky); }
+.pr-source-catalogue { background: var(--violet-light); color: var(--violet); }
+.pr-source-custom-query { background: var(--pink-light); color: var(--pink); }
+
+.pr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pr-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pr-status-completed { background: rgba(23, 184, 144, 0.15); color: var(--accent-green, var(--teal)); }
+.pr-status-failed { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+.pr-status-cancelled { background: var(--bg); color: var(--muted); }
+.pr-status-running,
+.pr-status-searching,
+.pr-status-scraping { background: var(--sky-light); color: var(--sky); }
+.pr-status-running .pr-status-dot,
+.pr-status-searching .pr-status-dot,
+.pr-status-scraping .pr-status-dot {
+  animation: pr-pulse 1.2s ease-in-out infinite;
+}
+
+/* "Running…" text in the Queries table's Duration column (QueriesTable.jsx)
+   for a job that hasn't finished yet — same sky color as the Running
+   status pill above, just plain text instead of a full pill (the Status
+   column already has the pill; repeating it here would be redundant). */
+.pr-status-running-text {
+  color: var(--sky);
+  font-weight: 600;
+}
+
+/* --- Empty / loading / error states --- */
+.pr-empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 32px 0;
+  text-align: center;
+}
+
+.pr-error-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink);
+}
+
+.pr-skel {
+  background: linear-gradient(90deg, var(--bg) 25%, var(--line) 37%, var(--bg) 63%);
+  background-size: 400% 100%;
+  animation: pr-shimmer 1.4s ease infinite;
+  border-radius: 10px;
+}
+
+@keyframes pr-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.pr-skel-num { display: inline-block; width: 70px; height: 24px; }
+.pr-skel-chart { height: 200px; width: 100%; }
+.pr-skel-bars { height: 90px; width: 100%; }
+.pr-skel-table { height: 160px; width: 100%; }
+
+@media (max-width: 900px) {
+  .pr-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .pr-grid-3 { grid-template-columns: 1fr; }
+  .pr-grid-2 { grid-template-columns: 1fr; }
+  /* Center the donut + its legend as one block, instead of the ring
+     sitting flush left with a wide gap beside it (align-items: flex-start
+     kept the row's original left alignment even after stacking to a
+     column layout). */
+  .pr-donut-body { flex-direction: column; align-items: center; text-align: center; }
+  .pr-donut-legend { align-items: center; width: 100%; max-width: 260px; }
+  .pr-donut-legend li { justify-content: center; }
+  .pr-page-head-right { width: 100%; justify-content: flex-start; }
+  .pr-chart-xlabels { display: none; }
+}
+.pr-custom-range { margin-bottom: 20px; }
+
+.pr-custom-range-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.pr-custom-range-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted, #6b6b7a);
+}
+
+.pr-custom-range-fields input[type="date"] {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--card);
+  color: inherit;
+}
+
+.pr-custom-range-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.pr-custom-range-hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--text-muted, #6b6b7a);
+}
+
+@media (max-width: 900px) {
+  .pr-custom-range-fields { flex-direction: column; align-items: stretch; }
+}
+
+/* ---------------------------------------------------------------------------
+   Recent Scraping Activity — clickable rows + search detail popup
+   (components/analytics/JobDetailModal.jsx)
+   --------------------------------------------------------------------------- */
+.pr-row-clickable { cursor: pointer; }
+.pr-row-clickable:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+.pr-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(21, 15, 46, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.pr-modal {
+  width: 100%;
+  max-width: 720px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card, #fff);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(21, 15, 46, 0.3);
+  overflow: hidden;
+}
+
+.pr-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pr-modal-head h3 { margin: 0; font-size: 18px; color: var(--ink); }
+
+.pr-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pr-modal-close:hover { background: var(--violet-light); }
+
+.pr-modal-body { padding: 20px 24px 24px; overflow-y: auto; }
+
+.pr-detail-top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.pr-detail-date { font-size: 13px; margin-left: auto; }
+
+.pr-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.pr-detail-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.pr-detail-value { font-size: 15px; font-weight: 600; color: var(--ink); word-break: break-word; }
+
+.pr-detail-query { margin-top: 14px; }
+.pr-detail-query code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.pr-detail-error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.pr-zip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 10px;
+}
+.pr-zip-head h4 { margin: 0; font-size: 15px; color: var(--ink); }
+.pr-zip-legend { display: flex; gap: 8px; flex-wrap: wrap; }
+.pr-zip-legend-item { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pr-zip-ok { background: rgba(23, 184, 144, 0.15); color: var(--accent-green, #17b890); }
+.pr-zip-bad { background: rgba(239, 68, 68, 0.12); color: var(--danger); }
+.pr-zip-wait { background: var(--bg); color: var(--muted); }
+
+.pr-zip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.pr-zip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.pr-zip-chip small { font-weight: 500; font-size: 11px; opacity: 0.85; }
+.pr-zip-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pr-zip-chip-success { background: rgba(23, 184, 144, 0.14); color: #0f8f6e; border-color: rgba(23, 184, 144, 0.35); }
+.pr-zip-chip-failed { background: rgba(239, 68, 68, 0.12); color: #d32f2f; border-color: rgba(239, 68, 68, 0.35); }
+.pr-zip-chip-pending { background: var(--bg); color: var(--muted); border-color: var(--line); }
+
+.pr-zip-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+/* --- Detail popup polish (stat tiles, outcome banner, sits above the sticky header) --- */
+.pr-modal-overlay { z-index: 5000; align-items: center; }
+.pr-modal { max-width: 680px; }
+.pr-modal-head { background: var(--card, #fff); }
+
+.pr-detail-grid { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+.pr-detail-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+.pr-detail-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card, #fff);
+  text-align: center;
+}
+.pr-detail-stat strong { display: block; font-size: 24px; line-height: 1.1; color: var(--ink); }
+.pr-detail-stat span { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+.pr-detail-stat-ok strong { color: var(--accent-green, #17b890); }
+
+.pr-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.pr-outcome strong { display: block; font-size: 15px; margin-bottom: 2px; }
+.pr-outcome span { font-size: 13px; opacity: 0.9; }
+.pr-outcome .pr-zip-dot { margin-top: 6px; flex: none; }
+.pr-outcome-ok { background: rgba(23, 184, 144, 0.12); color: #0f8f6e; border-color: rgba(23, 184, 144, 0.35); }
+.pr-outcome-bad { background: rgba(239, 68, 68, 0.1); color: #d32f2f; border-color: rgba(239, 68, 68, 0.35); }
+.pr-outcome-wait { background: var(--bg); color: var(--muted); border-color: var(--line); }
+
+@media (max-width: 520px) {
+  .pr-detail-stats { grid-template-columns: 1fr; }
+  .pr-modal-overlay { padding: 12px; }
+}

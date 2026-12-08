@@ -1,0 +1,19 @@
+/* Search History page — small additions on top of progressReport.css,
+   which this page reuses for pr-page/pr-card/pr-table/pr-tabs etc. */
+
+.sh-tabs {
+  margin-bottom: 20px;
+}
+
+.sh-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px 0 6px;
+}
+
+.sh-page-info {
+  font-size: 13px;
+  color: var(--muted);
+}

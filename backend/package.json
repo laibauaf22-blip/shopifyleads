@@ -1,0 +1,54 @@
+{
+  "name": "shopify-leads-scraper-backend",
+  "version": "1.0.0",
+  "description": "Backend for Shopify Leads Scraper - scrapes Google, visits Shopify stores, extracts phone/email leads",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --max-old-space-size=160 src/index.js",
+    "dev": "nodemon --exec \"node --max-old-space-size=160\" src/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.20.0",
+    "@sparticuz/chromium": "^123.0.1",
+    "axios": "^1.7.7",
+    "bcryptjs": "^2.4.3",
+    "bottleneck": "^2.19.5",
+    "cheerio": "^1.0.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^3.4.0",
+    "express": "^4.21.0",
+    "fast-csv": "^5.0.1",
+    "geoip-country": "^5.0.0",
+    "googleapis": "^144.0.0",
+    "helmet": "^7.1.0",
+    "ioredis": "^6.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "libphonenumber-js": "^1.11.9",
+    "morgan": "^1.10.0",
+    "nodemailer": "^6.9.15",
+    "p-limit": "^6.1.0",
+    "pidusage": "^3.0.2",
+    "prisma": "^5.20.0",
+    "puppeteer": "^23.5.0",
+    "puppeteer-core": "^23.5.0",
+    "puppeteer-extra": "^3.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2",
+    "socket.io": "^4.8.1",
+    "ua-parser-js": "^1.0.40",
+    "uuid": "^14.0.1",
+    "validator": "^13.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

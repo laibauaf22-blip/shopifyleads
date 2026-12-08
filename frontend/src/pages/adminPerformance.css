@@ -1,0 +1,327 @@
+/* Team Performance page (/admin/performance) — page-specific additions only.
+   Cards, tabs, tables, KPI tiles and skeletons all come from
+   progressReport.css (pr-*), so this stays on-theme automatically. */
+
+.ap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.ap-range-label {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.ap-kpi-sub {
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.ap-hint {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  border-left: 4px solid var(--coral);
+}
+
+.ap-chart {
+  width: 100%;
+  height: 300px;
+}
+
+.pr-card + .pr-card,
+.pr-grid-2 + .pr-card,
+.pr-summary-grid + .pr-grid-2 {
+  margin-top: 22px;
+}
+
+.ap-user-link {
+  color: inherit;
+  text-decoration: none;
+}
+.ap-user-link:hover .pr-td-strong {
+  color: var(--brand-dark, var(--teal));
+  text-decoration: underline;
+}
+
+/* percentage + thin progress bar inside a table cell */
+.ap-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 84px;
+  font-weight: 700;
+}
+.ap-rate-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.ap-rate-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--teal), var(--accent-green, var(--teal)));
+}
+.ap-rate-warn {
+  color: var(--coral);
+}
+
+.ap-total-row td {
+  font-weight: 800;
+  border-top: 2px solid var(--line);
+  border-bottom: none;
+  background: var(--violet-light);
+}
+
+.ap-footnote {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ---- manual entry form ---- */
+.ap-entry-help {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ap-entry-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ap-field input,
+.ap-field select {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.ap-num-input,
+.ap-note-input {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--card);
+  color: var(--ink);
+}
+.ap-num-input {
+  width: 96px;
+  font-weight: 700;
+}
+.ap-note-input {
+  width: 100%;
+  min-width: 220px;
+}
+.ap-num-input:focus,
+.ap-note-input:focus,
+.ap-field input:focus,
+.ap-field select:focus {
+  outline: 2px solid var(--violet-border);
+  border-color: var(--teal);
+}
+.ap-num-input.is-warn {
+  border-color: var(--coral);
+  background: rgba(255, 138, 76, 0.08);
+}
+
+.ap-entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.ap-msg-ok {
+  color: var(--accent-green, var(--teal));
+  font-weight: 600;
+  font-size: 14px;
+}
+.ap-msg-error {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .ap-toolbar { flex-direction: column; align-items: stretch; }
+  .ap-range-label { margin-right: 0; }
+  .ap-chart { height: 260px; }
+}
+
+/* ---- status badge (Above / On par / Below team average) ---- */
+.ap-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ap-badge--lg { padding: 7px 16px; font-size: 14px; }
+.ap-badge--above { background: rgba(23, 184, 144, 0.14); color: #0e8a6a; }
+.ap-badge--par { background: var(--violet-light); color: var(--brand-dark, var(--teal)); }
+.ap-badge--below { background: rgba(255, 138, 76, 0.16); color: #c2561b; }
+.ap-badge--none { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+
+.ap-card-hint {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- member page ---- */
+.ap-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.ap-verdict p {
+  margin: 0;
+  flex: 1 1 320px;
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.ap-delta {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.ap-delta--up { color: var(--accent-green, var(--teal)); }
+.ap-delta--down { color: var(--danger); }
+.ap-delta--flat { color: var(--muted); }
+
+.ap-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.ap-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+.ap-stat-value { font-size: 24px; font-weight: 800; color: var(--ink); }
+.ap-stat-value small { font-size: 14px; font-weight: 600; color: var(--muted); }
+.ap-stat-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+.ap-day-scroll { max-height: 420px; overflow-y: auto; }
+
+.ap-notes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.ap-notes li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 14px;
+}
+.ap-note-date { font-weight: 700; color: var(--brand-dark, var(--teal)); min-width: 96px; }
+
+@media (max-width: 1000px) {
+  .ap-stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------------------------------------------------------------------------
+   Admin hub (/admin) — three boxes: Admin Page · Team Performance · Analytics
+   --------------------------------------------------------------------------- */
+.ah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+  margin-top: 8px;
+}
+
+.ah-card {
+  --ah-accent: var(--teal);
+  --ah-soft: var(--violet-light, #efeaff);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 230px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(21, 15, 46, 0.06);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ah-card:hover,
+.ah-card:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--ah-accent);
+  box-shadow: 0 18px 40px rgba(21, 15, 46, 0.12);
+  outline: none;
+}
+.ah-card--violet { --ah-accent: #6d4aff; --ah-soft: #efeaff; }
+.ah-card--teal { --ah-accent: #17b890; --ah-soft: rgba(23, 184, 144, 0.14); }
+.ah-card--sky { --ah-accent: #3e7cff; --ah-soft: rgba(62, 124, 255, 0.13); }
+.ah-card--coral { --ah-accent: #ff6f4c; --ah-soft: rgba(255, 111, 76, 0.14); }
+
+.ah-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--ah-soft);
+  color: var(--ah-accent);
+}
+.ah-icon svg { width: 26px; height: 26px; }
+
+.ah-card h3 { margin: 6px 0 0; font-size: 22px; color: var(--ink); }
+.ah-card p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+
+.ah-open {
+  margin-top: auto;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ah-accent);
+}
+
+/* --- Analytics page: Enter data / View data tabs --- */
+.ap-mode-tabs { margin-bottom: 20px; }
+.ap-stats4 { grid-template-columns: repeat(4, 1fr); margin: 0 0 20px; }
+.ap-view-card { margin-bottom: 22px; }
+.ap-note-cell { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .ap-stats4 { grid-template-columns: repeat(2, 1fr); }
+}

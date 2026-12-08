@@ -1,0 +1,35 @@
+/* Navbar style: deep navy pill with an animated neon-gradient border. Overrides the plain pill in styles.css through higher
+   specificity (.site-header .nav), so styles.css stays untouched.
+   (File name kept as headerGlass.css so Header.jsx's import does not change.) */
+@property --hdr-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes hdr-border-spin {
+  to { --hdr-angle: 360deg; }
+}
+
+.site-header .nav {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(135deg, #261b52 0%, #1b1240 100%) padding-box,
+    conic-gradient(from var(--hdr-angle), #6d4aff, #3e7cff, #17b8d4, #c24ae0, #ff6fa8, #6d4aff) border-box;
+  box-shadow: 0 6px 16px rgba(27, 18, 64, 0.22);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: hdr-border-spin 5s linear infinite;
+}
+
+.site-header .nav-mobile {
+  background: linear-gradient(135deg, #261b52 0%, #1b1240 100%);
+  border: 1px solid rgba(139, 111, 239, 0.45);
+  box-shadow: 0 14px 34px rgba(109, 74, 255, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .nav { animation: none; }
+}

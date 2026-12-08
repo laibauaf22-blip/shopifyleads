@@ -1,0 +1,6940 @@
+:root {
+  /* --- Step 1 (Flowora-style redesign): navy/teal → violet/lavender.
+     Variable NAMES are unchanged on purpose — every component already
+     references these by name, so the whole site recolors from here
+     without touching component files. --- */
+  --navy-900: #1b1240;
+  --navy-800: #241a4d;
+  --navy-700: #2f2166;
+  --teal: #6d4aff;
+  --teal-light: #b9a6ff;
+  --blue: #3e7cff;
+  --coral: #ff8a4c;
+  --bg: #f7f5ff;
+  --card: #ffffff;
+  --ink: #150f2e;
+  --muted: #6b7280;
+  --line: #ece9f7;
+  --radius: 22px;
+  --maxw: 1160px;
+
+  --danger: #ef4444;
+
+  /* --- Accent palette: light blue + light pink, alongside the
+     primary violet/navy theme --- */
+  --sky: #4fa8ff;
+  --sky-light: #eaf4ff;
+  --sky-border: #cfe6ff;
+  --pink: #ff6fa8;
+  --pink-light: #ffeef5;
+  --pink-border: #ffd3e6;
+  --violet: #8b6fef;
+  --violet-light: #f1eeff;
+  --violet-border: #ded4ff;
+  --nav-pill-bg: var(--navy-900);
+
+  /* Step 5 — deep violet for brand-color icon badges, and a genuine green
+     accent (distinct from --teal, which is now the violet brand color) so
+     "Export Easily" can lead with a real green/teal tone like the
+     reference's 4th feature icon. */
+  --brand-dark: #4b2fd1;
+  --accent-green: #17b890;
+
+  /* Brand gradient for the Step 8 CTA banner — also picked up automatically
+     by the existing var(--grad-primary, ...) fallback on
+     .source-toggle-btn.active, so that toggle recolors too. */
+  --grad-primary: linear-gradient(135deg, var(--teal) 0%, #c24ae0 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* Site-wide safety net: nothing (a stray fixed width, an absolutely
+     positioned chip, a wide table, etc.) should ever be able to push the
+     page itself wider than the viewport and create a horizontal scrollbar
+     on phones/tablets — that's what makes a card look "half" cut off at
+     the edge instead of just wrapping/shrinking. */
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Sora', sans-serif;
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.page section {
+  padding: 80px 0;
+}
+
+.eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 22px;
+  height: 2px;
+  background: var(--teal);
+  display: inline-block;
+}
+
+.section-head {
+  max-width: 620px;
+  margin: 0 auto 44px;
+  text-align: center;
+}
+
+.section-head h2 {
+  font-size: clamp(24px, 3.2vw, 34px);
+}
+
+.section-head p {
+  color: var(--muted);
+  margin-top: 12px;
+  font-size: 15.5px;
+}
+
+/* Step 5 — small secondary link under a section-head, used by
+   WhyChooseUs to point at HowItWorks (a real, existing destination). */
+.section-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.section-head-link:hover {
+  color: var(--brand-dark);
+}
+
+/* --- Buttons --- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: perspective(600px) translateY(-2px) translateZ(6px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  animation: none;
+}
+
+/* Shimmer sweep — a soft diagonal highlight that slides across every
+   button on hover, regardless of its color (solid, gradient, or
+   outline). Sits above the button's own background, below its label. */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.btn:hover:not(:disabled)::after {
+  animation: btn-shimmer 0.85s ease forwards;
+}
+
+@keyframes btn-shimmer {
+  100% {
+    left: 130%;
+  }
+}
+
+/* Flowing animated gradient — applied to every solid/colored button
+   (primary, dark, export, nav CTA, banner CTA). Each keeps its own hue
+   pairing but shares the same slow left-right drift so the whole site's
+   buttons feel like one consistent, alive system. */
+.btn-primary,
+.btn-dark,
+.btn-export,
+.nav-cta-desktop,
+.cta-banner-btn {
+  background-size: 240% 240%;
+  animation: btn-gradient-flow 7s ease-in-out infinite;
+}
+
+.btn-primary {
+  background-image: linear-gradient(120deg, var(--teal) 0%, var(--blue) 45%, #c24ae0 75%, var(--teal) 100%);
+  /* Step 11 contrast fix: this was `color: var(--navy-900)` — dark navy
+     text on the (now violet, since Step 1) --teal background measured at
+     ~3.4:1 contrast, below the WCAG AA 4.5:1 minimum for normal-size UI
+     text. White text on this same violet background measures ~5.2:1. */
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  /* Step 11: this glow was still the OLD teal-green rgb(23,184,144) from
+     before Step 1's violet recolor. Updated to match the actual --teal
+     value (#6d4aff / rgb(109,74,255)) so the hover glow matches the
+     button's real color instead of a leftover green. */
+  box-shadow: 0 10px 24px rgba(109, 74, 255, 0.35);
+}
+
+.btn-secondary {
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn-dark {
+  background-image: linear-gradient(120deg, var(--navy-900) 0%, var(--navy-700) 50%, var(--navy-900) 100%);
+  color: #fff;
+}
+
+.btn-dark:hover:not(:disabled) {
+  box-shadow: 0 10px 24px rgba(8, 19, 38, 0.25);
+}
+
+.btn-export {
+  background-image: linear-gradient(120deg, var(--blue) 0%, var(--sky) 50%, var(--blue) 100%);
+  color: #fff;
+}
+
+.btn-nav {
+  padding: 11px 20px;
+  font-size: 14px;
+}
+
+/* Green pill CTA inside the floating navbar, icon + label like the
+   reference screenshot's "Download app" button. */
+.nav-cta-desktop {
+  background-image: linear-gradient(120deg, var(--teal) 0%, var(--blue) 45%, #c24ae0 75%, var(--teal) 100%);
+  /* Step 11 contrast fix — same navy-on-violet issue as .btn-primary above. */
+  color: #ffffff;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  border-radius: 999px;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-cta-desktop:hover {
+  box-shadow: 0 10px 24px rgba(109, 74, 255, 0.35);
+}
+
+/* Account button-specific tweaks (chevron icon) — kept separate from
+   .nav-cta-desktop above since that class is shared with the guest "Sign
+   Up" button, which has no icon. */
+.nav-account-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-account-chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.nav-account-toggle[aria-expanded='true'] .nav-account-chevron {
+  transform: rotate(180deg);
+}
+
+/* --- Account dropdown (Edit name / Log out) — the name pill on the right
+   of the desktop nav. Wraps the pill so the dropdown can be absolutely
+   positioned right under it. */
+.nav-account {
+  position: relative;
+  display: flex;
+}
+
+.nav-account-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 60;
+  min-width: 240px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 20px 45px rgba(27, 18, 64, 0.16), 0 4px 12px rgba(27, 18, 64, 0.08);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: nav-account-menu-in 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes nav-account-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Little identity strip at the top of the dropdown — avatar + name/email,
+   so the menu reads like "this is you" before listing the pages. */
+.nav-account-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-account-avatar {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--grad-primary);
+}
+
+.nav-account-menu-header-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-account-menu-header-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-account-menu-header-email {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-account-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-account-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.nav-account-menu-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--teal);
+  background: var(--violet-light);
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-account-menu-item:hover {
+  background: var(--violet-light);
+  transform: translateX(1px);
+}
+
+.nav-account-menu-item:hover .nav-account-menu-icon {
+  background: var(--teal);
+  color: #fff;
+}
+
+/* Page links inside the account dropdown (Generate leads / Custom Query /
+   Progress Report / Search History) — these are NavLinks, not buttons, but
+   share .nav-account-menu-item's block/padding/font styling so they sit
+   flush with Edit name / Log out below them. .is-active highlights
+   whichever page the user is currently on. */
+.nav-account-menu-link.is-active {
+  background: var(--violet-light);
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.nav-account-menu-link.is-active .nav-account-menu-icon {
+  background: var(--teal);
+  color: #fff;
+}
+
+.nav-account-menu-divider {
+  height: 1px;
+  background: var(--line);
+  margin: 8px 4px;
+}
+
+.nav-account-menu-item-danger {
+  color: var(--danger);
+}
+
+.nav-account-menu-item-danger .nav-account-menu-icon {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.nav-account-menu-item-danger:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.nav-account-menu-item-danger:hover .nav-account-menu-icon {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* --- "Edit name" inline form, shown inside the dropdown (desktop) or the
+   slide-down mobile menu, in place of the Edit name / Log out list. --- */
+.nav-account-edit-name {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 4px 2px;
+}
+
+.nav-account-edit-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.nav-account-edit-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.nav-account-edit-input:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--violet-light);
+}
+
+.nav-account-edit-error {
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+.nav-account-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.nav-account-edit-name-mobile {
+  margin: 4px 28px 18px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+}
+
+.nav-account-edit-name-mobile .nav-account-edit-label {
+  color: #b7c0d1;
+}
+
+.nav-account-edit-name-mobile .nav-account-edit-input {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+@keyframes btn-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-dark,
+  .btn-export,
+  .nav-cta-desktop,
+  .cta-banner-btn {
+    animation: none;
+  }
+  .btn:hover:not(:disabled)::after {
+    animation: none;
+  }
+}
+
+/* --- Header / nav ---
+   Floating rounded dark pill (matches the reference design): the bar no
+   longer spans full width edge-to-edge, it sits inset from the page edges
+   with its own rounded-full shape and shadow, floating over the light
+   background. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: transparent;
+  padding: 22px 20px 0;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 10px 0 28px;
+  max-width: 1160px;
+  margin: 0 auto;
+  gap: 28px;
+  background: var(--nav-pill-bg);
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(8, 19, 38, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.logo-mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.navlinks {
+  display: flex;
+  align-items: center;
+  /* Pushed to sit directly beside the account button on the right,
+     instead of centering in the leftover space between the logo and the
+     account button (which visually looked off-center, closer to one
+     side than the other, since the logo and account button aren't the
+     same width). margin-left: auto eats all the free space itself, so
+     everything after .navlinks (nav-account, nav-toggle) sits right up
+     against it using the normal .nav gap, with the whole group flush to
+     the right edge of the pill. */
+  margin-left: auto;
+  gap: 32px;
+  list-style: none;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+.navlinks a {
+  display: inline-block;
+  color: #c7d2e0;
+  font-size: 14.5px;
+  font-weight: 500;
+  transition: color 0.15s, transform 0.15s ease;
+}
+
+.navlinks a:hover {
+  color: #fff;
+}
+
+/* Active nav item — whichever page the user is currently on. No
+   underline (kept it purely typographic): brighter/bolder + slightly
+   bigger text plus a soft brand-teal glow so it reads as clearly
+   "selected" next to the 3 muted links beside it.
+   Sized up via transform: scale() rather than font-size — font-size
+   would widen the element's own box and push every link after it
+   sideways (the whole row would shift as you switched pages). scale()
+   grows it visually in place without touching layout width, so the
+   other 3 links never move. transform-origin: left keeps it growing
+   away from its neighbour on the left rather than overlapping it. */
+.navlinks a.active {
+  color: #7CF0D9;
+  font-weight: 800;
+  transform: scale(1.14);
+  transform-origin: left center;
+  text-shadow: 0 0 12px rgba(109, 74, 255, 0.85), 0 0 22px rgba(34, 211, 238, 0.55);
+}
+
+/* Same look as the <a> nav links above, but this one's a <button> (it
+   triggers logout instead of navigating), so it needs its own reset for
+   the default button chrome (border/background/font). */
+.navlinks .nav-logout-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: #c7d2e0;
+  font-size: 14.5px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.navlinks .nav-logout-link:hover {
+  color: #fff;
+}
+
+/* --- Mobile nav toggle (hamburger) --- */
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.nav-toggle span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: #fff;
+  border-radius: 2px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle.is-open span:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.nav-toggle.is-open span:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.nav-mobile {
+  display: none;
+  max-height: 0;
+  overflow: hidden;
+  background: var(--navy-900);
+  /* Was "8px 20px 0" — that extra 20px side margin made this dropdown
+     narrower than the pill nav bar above it (which only has
+     .site-header's own padding as its inset), so the two edges never
+     lined up and the menu looked like a mismatched floating card. Using
+     just the top margin here means nav-mobile is inset by exactly the
+     same amount as .nav (site-header's padding, nothing else), so both
+     line up edge-to-edge. */
+  margin: 8px 0 0;
+  border-radius: 20px;
+  transition: max-height 0.25s ease;
+}
+
+.nav-mobile.is-open {
+  max-height: 400px;
+}
+
+.nav-mobile-links {
+  list-style: none;
+  margin: 0;
+  padding: 18px 28px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-mobile-links a {
+  display: block;
+  padding: 12px 4px;
+  color: #d6dee9;
+  font-size: 15.5px;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Same "you are here" treatment as the desktop nav — no line/bar, just
+   brighter/bolder/bigger text with a soft glow. Rows are stacked (block,
+   one per line) here, so a font-size bump is safe — it only grows that
+   row's own height slightly, it can't push neighbouring links sideways
+   the way it would in the horizontal desktop nav. */
+.nav-mobile-links a.active {
+  color: #7CF0D9;
+  font-weight: 800;
+  font-size: 17px;
+  text-shadow: 0 0 12px rgba(109, 74, 255, 0.85), 0 0 22px rgba(34, 211, 238, 0.55);
+}
+
+.nav-mobile-links .nav-logout-link {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 4px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: none;
+  color: #d6dee9;
+  font-size: 15.5px;
+  font-weight: 500;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.nav-mobile .btn {
+  margin: 8px 28px 20px;
+}
+
+/* --- Hero --- */
+.hero {
+  background: radial-gradient(1200px 600px at 78% -10%, var(--sky-light) 0%, var(--bg) 55%);
+  color: var(--ink);
+  padding: 76px 0 90px !important;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Step 3 — small pill badge above the hero heading, matching the
+   reference's "AI-Powered Productivity" badge. Reuses --violet-light /
+   --violet-border (already defined in :root) so it stays on-theme. */
+.hero-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+  background: var(--violet-light);
+  border: 1px solid var(--violet-border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-dark, var(--teal));
+  margin-bottom: 18px;
+}
+
+.hero-eyebrow-pill .tag {
+  background: var(--teal);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 56px;
+  align-items: center;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero h1 {
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* Word-by-word cascade reveal — each word/phrase is its own inline-block
+   so the y/scale entrance transform on it doesn't drag the whole
+   sentence along with it. */
+.hero-heading-word {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Animated gradient text — the accent phrase in the hero heading cycles
+   through the brand hues instead of sitting as flat color. */
+.hero h1 .accent {
+  background-image: linear-gradient(90deg, var(--teal), var(--blue), #c24ae0, var(--teal));
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--teal);
+  animation: accent-gradient-flow 6s linear infinite;
+}
+
+@keyframes accent-gradient-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+.hero-sub {
+  color: var(--muted);
+  font-size: 16.5px;
+  margin: 20px 0 30px;
+  max-width: 460px;
+  padding-left: 16px;
+  border-left: 2px solid var(--teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero h1 .accent {
+    animation: none;
+  }
+}
+
+.hero-badges {
+  display: flex;
+  gap: 26px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.hero-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.hero-badge .icn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(23, 184, 144, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+/* Light blue / light pink accent variants — use on alternating badges,
+   e.g. <span className="icn icn-sky"> or <span className="icn icn-pink"> */
+.hero-badge .icn.icn-sky {
+  background: rgba(79, 168, 255, 0.14);
+  color: var(--sky);
+}
+
+.hero-badge .icn.icn-pink {
+  background: rgba(255, 111, 168, 0.14);
+  color: var(--pink);
+}
+
+/* --- Step 7: 3D tilt cards (Hero dashboard mockup + Why Choose Us cards).
+   `transform` is set inline by useTilt() on mousemove; this just supplies
+   the resting transition, depth cues (transform-style) and the glare
+   overlay that follows the cursor via the --tilt-glare-* custom props. --- */
+.tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+  will-change: transform;
+}
+
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--tilt-glare-o, 0);
+  transition: opacity 0.2s ease-out;
+  background: radial-gradient(
+    320px circle at var(--tilt-glare-x, 50%) var(--tilt-glare-y, 50%),
+    rgba(255, 255, 255, 0.35),
+    transparent 60%
+  );
+}
+
+/* --- Step 7: decorative background shapes with scroll parallax --- */
+.hero-blob {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.hero-blob-orange {
+  /* Was top: -60px, which put 60px of this 90px circle above .hero's own
+     top edge. Since .hero has overflow: hidden, that portion got hard-
+     clipped flat right at the header/hero seam — showing as an
+     unnaturally "cut off" flat-topped blob instead of a soft circle.
+     Keeping it fully inside .hero's bounds (top >= 0) lets the whole
+     shape render, so its blurred edge fades naturally instead. */
+  top: 14px;
+  right: 6%;
+  width: 90px;
+  height: 90px;
+  /* Step 3 — was solid orange/coral; recolored to a violet/pink blend so
+     both decorative shapes read as one cohesive palette. */
+  background: radial-gradient(circle at 35% 30%, var(--pink), var(--teal));
+  opacity: 0.85;
+}
+
+.hero-blob-shape {
+  bottom: -120px;
+  right: -80px;
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(circle at 30% 30%, var(--teal-light), transparent 70%);
+  opacity: 0.25;
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+}
+
+/* Step 3 — small static sparkle accent near the hero visual, echoing the
+   reference's star/cube decorations. Purely decorative, no motion logic. */
+.hero-sparkle {
+  position: absolute;
+  top: 6%;
+  right: 40%;
+  z-index: 3;
+  color: var(--teal);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.hero-visual {
+  position: relative;
+}
+.code-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 30px 60px rgba(8, 19, 38, 0.12);
+}
+
+.code-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.code-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.code-line {
+  height: 9px;
+  border-radius: 5px;
+  background: var(--line);
+  margin: 9px 0;
+}
+
+.code-line.c1 {
+  width: 78%;
+  background: rgba(23, 184, 144, 0.35);
+}
+
+.code-line.c2 {
+  width: 55%;
+  background: rgba(79, 168, 255, 0.35);
+}
+
+.code-line.c3 {
+  width: 66%;
+  background: rgba(255, 111, 168, 0.35);
+}
+
+.code-line.c4 {
+  width: 40%;
+  background: rgba(255, 107, 74, 0.3);
+}
+
+.leads-chip {
+  position: absolute;
+  right: -14px;
+  /* Pinned to the exact bottom edge of the card (not a fixed px offset),
+     so it stays correctly placed no matter how tall the card grows —
+     e.g. when the live "Leads by source" stats panel is showing, which
+     used to get covered by this chip. */
+  bottom: 0;
+  transform: translateY(50%);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  width: 200px;
+}
+
+.leads-chip .lbl {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.leads-chip .num {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--navy-900);
+  margin-top: 4px;
+}
+
+.leads-chip .trend {
+  font-size: 12.5px;
+  color: var(--teal);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+/* --- Live dashboard mini-chart inside the Hero code-card --- */
+.stats-panel {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.stats-panel-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+
+.stats-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.stats-bar-label {
+  width: 92px;
+  flex-shrink: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.stats-bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.stats-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.stats-bar-fill.fill-google {
+  background: var(--teal);
+}
+
+.stats-bar-fill.fill-catalog {
+  background: var(--sky);
+}
+
+.stats-bar-fill.fill-custom-query {
+  background: var(--pink);
+}
+
+.stats-bar-value {
+  width: 28px;
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* --- Hero CTA row + trust row (redesign: dashboard-mockup hero) --- */
+.hero-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+  flex-wrap: wrap;
+}
+
+.hero-cta-row .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-cta-secondary {
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.hero-cta-secondary .play-icn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--violet-light);
+  color: var(--teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-trust-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.avatar-stack {
+  display: flex;
+}
+
+.avatar-stack-item {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--teal), var(--sky));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.avatar-stack-item:first-child {
+  margin-left: 0;
+}
+
+.avatar-stack-item:nth-child(2) {
+  background: linear-gradient(135deg, var(--pink), var(--coral));
+}
+
+.avatar-stack-item:nth-child(3) {
+  background: linear-gradient(135deg, var(--sky), var(--violet));
+}
+
+/* --- Dashboard mockup card (replaces the old .code-card visual) ---
+   Structure: floating "live" badge -> tilt card -> icon rail + main
+   content (search bar, stat cards, source split + steps + donut panel,
+   all laid out in-flow inside .mockup-columns) -> the existing
+   .leads-chip floating over the bottom-left corner (the only remaining
+   absolutely-positioned overlay on this card). */
+.mockup-live-badge {
+  position: absolute;
+  top: -18px;
+  right: 28px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 0 14px 30px rgba(8, 19, 38, 0.16);
+}
+
+.mockup-live-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 0 3px rgba(23, 184, 144, 0.2);
+}
+
+.dashboard-mockup {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(8, 19, 38, 0.12);
+  overflow: hidden;
+  position: relative;
+}
+
+.mockup-body {
+  display: flex;
+  position: relative;
+}
+
+.mockup-rail {
+  flex-shrink: 0;
+  width: 46px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.rail-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.rail-icon-active {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(109, 74, 255, 0.35);
+}
+
+.mockup-main {
+  flex: 1;
+  min-width: 0;
+  padding: 16px 18px 26px;
+}
+
+.mockup-topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mockup-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.mockup-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--teal), var(--sky));
+}
+
+.mockup-heading-row {
+  margin-top: 18px;
+}
+
+.mockup-title {
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.mockup-subtitle {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.mockup-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.mockup-stat-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.mockup-stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.mockup-stat-num {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.mockup-stat-num.accent {
+  color: var(--teal);
+}
+
+.mockup-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.mockup-panel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.mockup-panel-head {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.mockup-panel .stats-bar-row {
+  margin: 7px 0;
+}
+
+.mockup-panel .stats-bar-label {
+  width: 74px;
+  font-size: 10.5px;
+}
+
+.mockup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mockup-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.step-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.step-dot-1 {
+  background: var(--teal);
+}
+
+.step-dot-2 {
+  background: var(--sky);
+}
+
+.step-dot-3 {
+  background: var(--pink);
+}
+
+/* Donut card — a normal grid panel (not floating/absolute), spanning the
+   full width of .mockup-columns on its own row underneath "Leads by
+   source" and "How it runs". Previously this was position:absolute and
+   pinned to the bottom-right corner, which made it overlap .leads-chip
+   (also absolute, same corner) and hide the "How it runs" step 3 item.
+   Living inside the grid removes the possibility of that collision. */
+.mockup-donut-card {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.mockup-donut {
+  --pct: 0;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: conic-gradient(var(--teal) calc(var(--pct) * 1%), var(--line) 0);
+}
+
+.mockup-donut::before {
+  content: '';
+  position: absolute;
+}
+
+.mockup-donut-num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.mockup-donut-label {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* --- Generator section + real search form/progress/table --- */
+.generator {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 15% 0%, rgba(23, 184, 144, 0.22), transparent 60%),
+    radial-gradient(800px 500px at 100% 100%, rgba(79, 168, 255, 0.18), transparent 60%),
+    linear-gradient(160deg, #0b1e33 0%, #081326 55%, #0f2847 100%);
+  color: #fff;
+}
+
+.generator::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 26px 26px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Extend .generator's own dark gradient up behind the sticky header
+   (instead of giving the header a separate/approximated dark background)
+   so the two are pixel-identical with no seam or color mismatch. Header
+   height is 82px on desktop (22px top padding + 60px nav), so pull the
+   section up by that much and add extra padding-top on top of that so the
+   "THE TOOL" heading sits with clear breathing room below the floating
+   nav pill instead of crowding its drop-shadow. */
+.generator-page {
+  margin-top: -82px;
+  padding-top: 420px;
+}
+
+@media (max-width: 920px) {
+  /* Header shrinks to 72px (16px top padding + 56px nav) here, and
+     ".page section" padding-top drops to 56px at this breakpoint. */
+  .generator-page {
+    margin-top: -72px;
+    padding-top: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* ".page section" padding-top drops again to 44px here; header stays
+     72px (no further site-header size change below 920px). */
+  .generator-page {
+    margin-top: -72px;
+    padding-top: 280px;
+  }
+}
+
+/* Decorative floating glow orbs behind the "Generate your leads" heading —
+   purely visual polish so the top of the generator page feels alive
+   instead of a flat dark slab right under the nav. Positioned absolutely
+   within .generator (which is already `position: relative; overflow:
+   hidden`), so they never affect layout/spacing. */
+.generator-page-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 520px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.generator-page-glow span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: genOrbFloat 9s ease-in-out infinite;
+}
+
+.generator-page-glow span:nth-child(1) {
+  top: -60px;
+  left: 8%;
+  width: 260px;
+  height: 260px;
+  background: rgba(23, 184, 144, 0.35);
+  animation-delay: 0s;
+}
+
+.generator-page-glow span:nth-child(2) {
+  top: 20px;
+  right: 10%;
+  width: 220px;
+  height: 220px;
+  background: rgba(109, 74, 255, 0.32);
+  animation-delay: 1.5s;
+}
+
+.generator-page-glow span:nth-child(3) {
+  top: 160px;
+  left: 45%;
+  width: 180px;
+  height: 180px;
+  background: rgba(79, 168, 255, 0.28);
+  animation-delay: 3s;
+}
+
+@keyframes genOrbFloat {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(14px, 18px) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generator-page-glow span {
+    animation: none;
+  }
+}
+
+/* Pulsing dot in front of the "the tool" eyebrow label on this section —
+   small live-status touch instead of a static bar, echoing the "Live"
+   badge used elsewhere on the site. */
+.generator .section-head .eyebrow {
+  position: relative;
+  padding-left: 4px;
+}
+
+.generator .section-head .eyebrow::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  box-shadow: 0 0 0 0 rgba(94, 224, 188, 0.6);
+  animation: genEyebrowPulse 2s ease-out infinite;
+}
+
+@keyframes genEyebrowPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(94, 224, 188, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(94, 224, 188, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(94, 224, 188, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .generator .section-head .eyebrow::after {
+    animation: none;
+  }
+}
+
+.generator .section-head .eyebrow {
+  background: rgba(23, 184, 144, 0.14);
+  border-color: rgba(94, 224, 188, 0.35);
+  color: var(--teal-light);
+}
+
+/* Step 9 cleanup — these two used to be hardcoded inline styles
+   (style={{ color: '#fff' }} / style={{ color: '#9FADC0' }}) on the
+   LeadsPage section head; moved here so the page has no inline colors. */
+.generator .section-head h2 {
+  color: #fff;
+}
+
+.generator .section-head p {
+  color: #9fadc0;
+}
+
+.gen-card {
+  position: relative;
+  z-index: 1;
+  background: rgba(13, 27, 46, 0.55);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  border-radius: 28px;
+  padding: 3px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.gen-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 28px;
+  padding: 1.5px;
+  background: linear-gradient(120deg, rgba(23, 184, 144, 0.7), rgba(79, 168, 255, 0.5), rgba(255, 111, 168, 0.5), rgba(23, 184, 144, 0.7));
+  background-size: 300% 300%;
+  animation: gradientShift 6s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.gen-card-inner {
+  position: relative;
+  background: #0c1c30;
+  border-radius: 25px;
+  padding: 36px;
+}
+
+/* Labels/inputs inside the dark generator card need light-on-dark styling */
+.gen-card .field label {
+  color: #e6ecf5;
+}
+
+.gen-card .field input,
+.gen-card .field select,
+.gen-card .country-select input,
+.gen-card .niche-select-trigger {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.gen-card .field input::placeholder,
+.gen-card .country-select input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.gen-card .field input:focus,
+.gen-card .field select:focus,
+.gen-card .country-select input:focus,
+.gen-card .niche-select-trigger:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--teal-light);
+  box-shadow: 0 0 0 4px rgba(23, 184, 144, 0.18);
+}
+
+.gen-card .niche-select-chevron {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* The dropdown panel itself always opens on a plain white surface (see
+   .niche-select-panel), even when its trigger button lives inside the dark
+   .gen-card. Re-assert the dark, visible input colour here too so nothing
+   about the card's dark theme can ever bleed into (or get inherited by)
+   the search box text while the panel is open. */
+.gen-card .niche-select-search input {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink);
+}
+
+/* --- Dark-glass theme for the progress panel + results table ---
+   These two components (ProgressBar.jsx / ResultsTable.jsx) were styled
+   for a plain light page and looked like flat white boxes dropped onto
+   the dark gen-card. Restyled here to match the card's own glass +
+   gradient-glow language (same blur/border/gradient family as .gen-card
+   and .generator-page-glow) instead of overriding the components' base
+   light-theme styles directly, so they're still reusable on a light page
+   elsewhere if needed. */
+.gen-card .progress-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.gen-card .status-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.gen-card .status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.gen-card .status-searching,
+.gen-card .status-scraping,
+.gen-card .status-pending {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.gen-card .status-searching::before,
+.gen-card .status-scraping::before,
+.gen-card .status-pending::before {
+  animation: genEyebrowPulse 1.4s ease-out infinite;
+}
+
+.gen-card .status-completed {
+  color: var(--teal-light);
+  background: rgba(23, 184, 144, 0.14);
+  border-color: rgba(94, 224, 188, 0.4);
+}
+
+.gen-card .status-failed,
+.gen-card .status-cancelled {
+  color: #ff8a75;
+  background: rgba(220, 74, 48, 0.14);
+  border-color: rgba(255, 138, 117, 0.4);
+}
+
+.gen-card .results-count {
+  color: #9fadc0;
+}
+
+.gen-card .progress-bar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.gen-card .progress-bar-fill {
+  background: linear-gradient(90deg, var(--teal), #6d4aff, #ff6fa8);
+  background-size: 200% 100%;
+  animation: gradientShift 3s ease infinite;
+  box-shadow: 0 0 12px rgba(109, 74, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gen-card .progress-bar-fill {
+    animation: none;
+  }
+}
+
+.gen-card .progress-meta {
+  color: #9fadc0;
+}
+
+.gen-card .blocked-warning {
+  background: rgba(250, 204, 21, 0.1);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde68a;
+}
+
+/* Results table — same glass/border language as .progress-panel, with a
+   soft brand-gradient header row instead of a flat light grey one. */
+.gen-card .table-wrapper {
+  /* Was a translucent gradient + backdrop-filter with no opaque backing
+     color. Combined with the sticky header below, fast scrolling forced
+     Chrome to recompute the blur every frame and the whole table flashed
+     white for an instant. Same class of bug already fixed on the "all
+     leads" modal table — applying the same fix here: solid opaque base
+     color under the gradient, no backdrop-filter, sticky header layered
+     over an opaque color instead of pure rgba. */
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), #0c1c30;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.gen-card .results-table {
+  color: #e6ecf5;
+}
+
+.gen-card .results-table thead tr {
+  /* Solid, opaque color on the row itself so a sticky th never shows a
+     seam between cells while scrolling — no per-column gradient here,
+     since a gradient set on individual <th>s restarts at each cell's own
+     width and reads as alternating color blocks instead of one smooth
+     header. */
+  background: #101f34;
+  box-shadow: inset 0 -2px 0 0 rgba(23, 184, 144, 0.5), inset 0 -2px 6px 0 rgba(109, 74, 255, 0.35);
+}
+
+.gen-card .results-table th {
+  background: transparent;
+  color: #cdd6e6;
+  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.gen-card .results-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.gen-card .results-table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.gen-card .results-table tr:hover td {
+  background: linear-gradient(90deg, rgba(23, 184, 144, 0.08), rgba(109, 74, 255, 0.08));
+}
+
+.gen-card .cell-muted {
+  color: #8b96a8;
+}
+
+.gen-card .badge-best-guess {
+  color: #8b96a8;
+}
+
+.gen-card .results-table a {
+  color: #7fd6ff;
+}
+
+.gen-card .results-table a:hover {
+  color: #a6e6ff;
+}
+
+.gen-card .empty-state {
+  color: #9fadc0;
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.gen-card .error-banner {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(255, 138, 117, 0.4);
+  color: #ffb4a6;
+}
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 4px;
+}
+
+.search-form-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-compact {
+  padding: 10px 18px;
+  font-size: 13.5px;
+}
+
+.query-preview {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  /* Dark/black interior — the gradient lives only on the border, so this
+     no longer looks like a filled button. */
+  background: #0c0a16;
+  border: 2px solid transparent;
+  background-image: linear-gradient(#0c0a16, #0c0a16),
+    linear-gradient(120deg, var(--teal) 0%, var(--blue) 45%, #c24ae0 75%, var(--teal) 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 6px 20px rgba(109, 74, 255, 0.25);
+  animation: fadeUp 0.25s ease-out;
+}
+
+.query-preview-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--teal-light);
+  flex-shrink: 0;
+}
+
+.query-preview-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-image: linear-gradient(120deg, var(--teal) 0%, var(--blue) 50%, #c24ae0 100%);
+  box-shadow: 0 0 8px rgba(109, 74, 255, 0.7);
+}
+
+.query-preview-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 200px;
+}
+
+.field-small {
+  flex: 0 1 160px;
+}
+
+.field-hint {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.field-hint-warn {
+  color: #b45309;
+}
+
+.zip-chip-input {
+  display: flex;
+  gap: 8px;
+}
+
+.zip-chip-input input {
+  flex: 1;
+}
+
+.zip-chip-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, max-content));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.zip-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border-radius: 999px;
+  background: rgba(94, 224, 188, 0.12);
+  border: 1px solid rgba(94, 224, 188, 0.35);
+  font-family: 'Space Mono', monospace;
+  font-size: 12.5px;
+  color: var(--teal-light);
+}
+
+.zip-chip-remove {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.7;
+}
+
+.zip-chip-remove:hover {
+  opacity: 1;
+}
+
+.zip-progress-grid {
+  /* Equal-size boxes: a real grid instead of flex-wrap, so every ZIP box
+     is the same width AND height no matter how long its label is
+     ("ZIP 11201 · 206 leads found" vs "ZIP 11217 · 20 leads found"). */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.zip-progress-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.zip-progress-icon {
+  font-size: 10px;
+}
+
+.zip-progress-waiting {
+  opacity: 0.55;
+}
+
+.zip-progress-running {
+  border-color: rgba(94, 224, 188, 0.5);
+  color: var(--teal-light);
+  background: rgba(94, 224, 188, 0.08);
+}
+
+.zip-progress-completed {
+  border-color: rgba(94, 224, 188, 0.35);
+  color: rgba(94, 224, 188, 0.9);
+}
+
+.zip-progress-failed {
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #f87171;
+}
+
+.zip-progress-skipped {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.zip-progress-zip {
+  font-weight: 700;
+}
+
+.zip-progress-count {
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zip-progress-icon,
+.zip-progress-zip {
+  flex-shrink: 0;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: #fafbfd;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field input::placeholder {
+  color: #9aa7b5;
+}
+
+.field input:focus {
+  border-color: var(--teal);
+}
+
+/* --- Country searchable dropdown --- */
+.country-select {
+  position: relative;
+  width: 100%;
+}
+
+.country-select-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.country-select-selected-flag {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(8, 19, 38, 0.12);
+  pointer-events: none;
+}
+
+.country-select input {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: #fafbfd;
+  outline: none;
+  transition: border-color 0.15s ease, padding-left 0.1s ease;
+}
+
+.country-select-input-wrap.has-flag input {
+  padding-left: 42px;
+}
+
+.country-select input:focus {
+  border-color: var(--teal);
+}
+
+.country-select-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(8, 19, 38, 0.14);
+}
+
+.country-select-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.country-select-list li:hover,
+.country-select-list li.active {
+  background: rgba(23, 184, 144, 0.1);
+}
+
+.country-select-list .country-flag {
+  flex-shrink: 0;
+  width: 22px;
+  height: 15px;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(8, 19, 38, 0.12);
+}
+
+.country-select-list .country-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.country-select-list .country-code {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.country-select-list .no-match {
+  color: #9aa7b5;
+  cursor: default;
+}
+
+.country-select-list .no-match:hover {
+  background: transparent;
+}
+
+/* --- Niche dropdown (custom, replaces native <select>) --- */
+.niche-select {
+  position: relative;
+  width: 100%;
+}
+
+.niche-select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  text-align: left;
+  color: var(--ink);
+  background: #fafbfd;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.niche-select-trigger:focus,
+.niche-select-trigger:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+
+.niche-select-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.niche-select-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.niche-select-chevron.open {
+  transform: rotate(180deg);
+}
+
+.niche-select-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 340px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(8, 19, 38, 0.14);
+  overflow: hidden;
+}
+
+.niche-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.niche-select-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  /* Force a light color-scheme + explicit foreground/caret colors on this
+     one input. Without this, some browsers apply their own dark-mode
+     "form control" theme (which the OS/browser decides on its own) to
+     unstyled parts of an <input>, making typed characters render in a
+     colour that's invisible against this panel's white background — the
+     text is technically there, you just can't see it. Setting
+     color-scheme + color + caret-color explicitly (with !important as a
+     safety net against any theme rule elsewhere) guarantees dark, visible
+     text no matter what dark-mode setting the visitor's browser/OS has. */
+  color-scheme: light;
+  color: var(--ink) !important;
+  caret-color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+}
+
+.niche-select-search input::placeholder {
+  color: #9aa7b5;
+}
+
+.niche-select-typing-hint {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  background: rgba(23, 184, 144, 0.06);
+  border-bottom: 1px solid var(--line);
+  /* Same fix as .niche-select-search input above: without forcing a light
+     color-scheme + explicit colors here, some browsers' dark-mode form
+     theming recolors this text to match the background after a short
+     delay (the "word disappears after a couple seconds" bug) — the text
+     is still there, it just becomes invisible against its own background. */
+  color-scheme: light;
+  color: var(--muted) !important;
+  -webkit-text-fill-color: var(--muted);
+}
+
+.niche-select-typing-hint strong {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink);
+  font-weight: 600;
+}
+
+.niche-select-list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.niche-select-group {
+  margin-bottom: 4px;
+}
+
+.niche-select-group-label {
+  position: sticky;
+  top: 0;
+  padding: 8px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: #fff;
+}
+
+.niche-select-group ul[role='group'] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.niche-select-list li[role='option'] {
+  padding: 9px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink);
+}
+
+.niche-select-list li[role='option']:hover,
+.niche-select-list li[role='option'].active {
+  background: rgba(23, 184, 144, 0.1);
+}
+
+.niche-select-list li[role='option'].selected {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.niche-select-custom {
+  font-weight: 600;
+  color: var(--teal);
+  background: rgba(23, 184, 144, 0.08);
+  border: 1px dashed rgba(23, 184, 144, 0.4);
+}
+
+.niche-select-empty {
+  padding: 14px 10px;
+  font-size: 13px;
+  color: #9aa7b5;
+  text-align: center;
+}
+
+/* --- Progress panel --- */
+.progress-panel {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-top: 20px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #fff;
+  border: 1px solid var(--line);
+  font-family: 'Space Mono', monospace;
+}
+
+.status-searching,
+.status-scraping,
+.status-pending {
+  color: #b45309;
+}
+
+.status-completed {
+  color: #0d8f6e;
+}
+
+.status-failed,
+.status-cancelled {
+  color: #dc4a30;
+}
+
+.results-count {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.progress-bar-track {
+  height: 10px;
+  background: var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--teal-light));
+  transition: width 0.4s ease;
+}
+
+.progress-meta {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.blocked-warning {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fff8e1;
+  border: 1px solid #facc15;
+  color: #92700f;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.actions-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+/* "Scrape complete — save your data before refresh" banner (LeadsPage.jsx
+   -> RefreshBanner.jsx). Lives inside the dark .gen-card, so it follows
+   the same glass/border/gradient language as .status-badge / .progress-panel
+   there instead of the light .error-banner / .guest-usage-hint colors
+   below (which are tuned for a light background). */
+.refresh-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(109, 74, 255, 0.12);
+  border: 1px solid rgba(139, 111, 239, 0.4);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  animation: genEyebrowPulse 2.6s ease-in-out infinite;
+}
+
+.refresh-banner-text {
+  color: #e6ecf5;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.refresh-banner-text strong {
+  color: #fff;
+}
+
+.refresh-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(120deg, var(--teal), #6d4aff);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(109, 74, 255, 0.4);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.refresh-banner-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(109, 74, 255, 0.5);
+}
+
+.refresh-banner-btn:active {
+  transform: translateY(0);
+}
+
+.refresh-banner-btn svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .refresh-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+  }
+  .refresh-banner-btn {
+    justify-content: center;
+  }
+}
+
+.error-banner {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid var(--danger);
+  color: #b91c1c;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-top: 16px;
+}
+
+/* Small "X of 10 free leads remaining" hint shown to guests under the
+   search form (LeadsPage.jsx) — quiet, not a warning, since being a guest
+   isn't an error state. */
+.guest-usage-hint {
+  background: rgba(37, 99, 235, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  color: #ffffff;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+
+.export-button-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Export button + (for VIP accounts) the small "i" info icon, side by
+   side. Keeping this as its own tight row — instead of the old wide
+   always-visible note box — is what keeps the Export button right next
+   to "Cancel job" instead of drifting away from it. */
+.export-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-info-wrap {
+  position: relative;
+}
+
+/* Small circular "i" — click to reveal why manual export is disabled,
+   same pattern as an info tooltip on most sites, instead of an
+   always-on message taking up layout space. */
+.export-info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--violet-border, #b9a8ff);
+  background: var(--violet-light, rgba(109, 74, 255, 0.1));
+  color: var(--teal, #6d4aff);
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.export-info-icon:hover {
+  background: var(--violet-border, #b9a8ff);
+}
+
+.export-info-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  max-width: 70vw;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--violet-border, #b9a8ff);
+  border-left: 3px solid var(--teal, #6d4aff);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: left;
+  box-shadow: 0 12px 28px rgba(20, 10, 50, 0.18);
+  z-index: 20;
+  animation: leadsModalFadeIn 0.15s ease;
+}
+
+/* Dark "generate leads" page context — same accent bar, dark-friendly
+   surface instead of the light popover above. */
+.gen-card .export-info-tooltip {
+  color: #e7e2ff;
+  background: #1c1730;
+  border-color: rgba(109, 74, 255, 0.35);
+  border-left-color: var(--teal-light, #6d4aff);
+}
+
+.export-button-wrap .error-banner {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  padding: 8px 12px;
+}
+
+.export-button-wrap .success-banner {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(23, 184, 144, 0.12);
+  color: #0d7a5f;
+  border: 1px solid rgba(23, 184, 144, 0.35);
+}
+
+/* Shown instead of the export menu for VIP accounts (manual export
+   disabled — their leads save automatically). On-theme: teal/violet
+   left-accent bar (same brand gradient colors as the primary buttons),
+   icon + message, so it reads as a clear status banner rather than plain
+   muted text. */
+.export-menu-vip-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 280px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--violet-light);
+  border: 1px solid var(--violet-border);
+  border-left: 3px solid var(--teal);
+  border-radius: 10px;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.export-menu-vip-note svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--teal);
+}
+
+/* Dark "generate leads" page (ExportButton lives inside .gen-card there) —
+   same accent bar, adapted to the dark card background instead of the
+   light violet fill. */
+.gen-card .export-menu-vip-note {
+  color: #e7e2ff;
+  background: rgba(109, 74, 255, 0.14);
+  border-color: rgba(109, 74, 255, 0.35);
+  border-left-color: var(--teal-light);
+}
+
+.gen-card .export-menu-vip-note svg {
+  color: var(--teal-light);
+}
+
+/* --- Export mode popup (Excel sheet / Google sheet, each with
+   Save All Data / Save Data with Numbers Only) ---
+   Redesigned so each option reads as its own clickable card (icon +
+   title + subtitle, bordered, lifts on hover) instead of plain stacked
+   text — makes it obvious these are separate buttons, not one paragraph. */
+.export-menu-section-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #0d8f6e;
+  padding: 8px 10px 6px;
+}
+
+.export-menu-section-label svg {
+  flex-shrink: 0;
+  color: #17b890;
+}
+
+.export-menu-section-label-sheet {
+  color: #3f6fd9;
+}
+
+.export-menu-section-label-sheet svg {
+  color: #4fa8ff;
+}
+
+.export-menu-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
+  margin: 8px 0;
+}
+
+/* Positioned via JS (ExportButton.jsx) as `position: fixed` with an
+   explicit top/left/max-height computed from the button's on-screen
+   location. This is what makes the menu always fit fully on screen —
+   whether the results table (and therefore the whole page) is short
+   because there are only a few leads, or tall because there are many:
+   the component measures the real space above/below the button and
+   flips the menu upward when there isn't enough room below, instead of
+   always opening downward and risking getting cut off past the footer. */
+.export-menu {
+  z-index: 1000;
+  width: 320px;
+  max-width: calc(100vw - 24px);
+  padding: 10px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 48px rgba(8, 19, 38, 0.22), 0 0 0 1px rgba(109, 74, 255, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: exportMenuIn 0.16s var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  transform-origin: top right;
+}
+
+@keyframes exportMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .export-menu {
+    animation: none;
+  }
+}
+
+.export-menu-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid transparent;
+  border-radius: 11px;
+  background: #fafbfd;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.export-menu-option-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(23, 184, 144, 0.12);
+  color: #0d8f6e;
+}
+
+.export-menu-option-sheet .export-menu-option-icon {
+  background: rgba(79, 168, 255, 0.14);
+  color: #2f6fd9;
+}
+
+.export-menu-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.export-menu-option:hover,
+.export-menu-option:focus-visible {
+  background: rgba(23, 184, 144, 0.07);
+  border-color: rgba(23, 184, 144, 0.35);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(23, 184, 144, 0.14);
+}
+
+.export-menu-option-sheet:hover,
+.export-menu-option-sheet:focus-visible {
+  background: rgba(79, 168, 255, 0.08);
+  border-color: rgba(79, 168, 255, 0.35);
+  box-shadow: 0 6px 16px rgba(79, 168, 255, 0.16);
+}
+
+.export-menu-option-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.export-menu-option-sub {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* --- "Bring your own Google Sheet" connect UI, inside the Google sheet
+   section of the export menu --- */
+.export-menu-sheet-connect {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 4px 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.export-menu-sheet-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  transition: border-color 0.15s ease;
+}
+
+.export-menu-sheet-input:focus {
+  outline: none;
+  border-color: #4fa8ff;
+}
+
+.export-menu-sheet-connect-btn {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(120deg, #4fa8ff, #6d4aff);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.export-menu-sheet-connect-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.export-menu-sheet-connect-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: rgba(23, 184, 144, 0.15);
+  color: #0d7a5f;
+}
+
+.export-menu-sheet-hint {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* --- Results table --- */
+.table-wrapper {
+  /* No more horizontal scroll: the table below uses table-layout: fixed
+     with percentage column widths + word-wrap on every cell, so it always
+     fits the wrapper's own width instead of growing wider and needing a
+     scrollbar. overflow stays hidden only so the table's square corners
+     never poke past the wrapper's rounded border. */
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  width: 100%;
+}
+
+.results-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--ink);
+}
+
+.results-table th:nth-child(1),
+.results-table td:nth-child(1) {
+  width: 22%;
+}
+
+.results-table th:nth-child(2),
+.results-table td:nth-child(2) {
+  width: 36%;
+}
+
+.results-table th:nth-child(3),
+.results-table td:nth-child(3) {
+  width: 20%;
+}
+
+.results-table th:nth-child(4),
+.results-table td:nth-child(4) {
+  width: 22%;
+}
+
+.results-table th {
+  text-align: left;
+  padding: 9px 16px;
+  background: var(--bg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  overflow-wrap: break-word;
+}
+
+.results-table td {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.3;
+  /* Long unbroken strings (domains, emails with no spaces) wrap onto a
+     new line instead of forcing the column — and the whole table — wider
+     than its container, which is what was causing the sideways scroll /
+     cut-off text. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.results-table tbody tr:nth-child(even) td {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+.results-table tr:hover td {
+  background: rgba(23, 184, 144, 0.04);
+}
+
+.cell-strong {
+  font-weight: 600;
+}
+
+.cell-muted {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.badge-best-guess {
+  color: var(--muted);
+  font-size: 0.8em;
+  font-style: italic;
+}
+
+.results-table a {
+  color: var(--blue);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.results-table a:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  margin-top: 16px;
+}
+
+/* --- FAQ (grid of "You need / We" style cards, on-brand gradient) --- */
+.faq-section {
+  position: relative;
+  overflow: hidden;
+  padding: 96px 0;
+}
+
+/* Soft violet/pink glow behind the grid — same colour pairing as the rest
+   of the site's gradients (--teal violet + pink), just lighter, since the
+   FAQ section sits on the light theme rather than the dark generator
+   panel. Mirrors the diffuse purple-to-pink wash from the reference. */
+.faq-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(760px 480px at 12% 8%, rgba(109, 74, 255, 0.16), transparent 60%),
+    radial-gradient(680px 460px at 92% 20%, rgba(79, 168, 255, 0.14), transparent 60%),
+    radial-gradient(720px 520px at 50% 100%, rgba(255, 111, 168, 0.16), transparent 60%),
+    linear-gradient(165deg, #f4f2ff 0%, #eef1ff 45%, #fdeef6 100%);
+}
+
+.faq-section .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+/* Grid: 3 per row on desktop (1-2-3 / 4-5), 2 per row on tablet, 1 on
+   mobile — same card look as before, just laid out compactly instead of
+   stacked in one tall column, so the section takes far less vertical space. */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px 28px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Each card: question + answer together, badge tag floating on the top
+   edge — matching the reference's "You Need" / "We" note-card look. */
+.faq-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 34px 24px 26px;
+  box-shadow: 0 22px 46px rgba(45, 24, 110, 0.14);
+  /* NOTE: no overflow:hidden here on purpose — the Q# badge (.faq-card-tag)
+     floats partially above the card's top edge (top: -16px) and would get
+     clipped off if this element hid overflow. The hover sheen below is
+     clipped to the card's rounded corners via its own border-radius
+     instead (see .faq-card::after), so we don't need overflow:hidden here. */
+  transition: transform 0.35s var(--ease-out, ease), box-shadow 0.35s var(--ease-out, ease),
+    border-color 0.35s ease;
+}
+
+/* Soft gradient sheen that sweeps across the card on hover — a subtle
+   "alive" effect rather than a static box. Has its own border-radius so it
+   stays clipped to the card's rounded shape without needing overflow:hidden
+   on the parent (which would otherwise cut off the floating Q# badge). */
+.faq-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: linear-gradient(115deg, transparent 30%, rgba(109, 74, 255, 0.1) 45%, rgba(255, 111, 168, 0.12) 55%, transparent 70%);
+  background-size: 250% 250%;
+  background-position: 120% 0%;
+  opacity: 0;
+  transition: opacity 0.35s ease, background-position 0.7s ease;
+  pointer-events: none;
+}
+
+.faq-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px rgba(45, 24, 110, 0.22);
+  border-color: rgba(109, 74, 255, 0.35);
+}
+
+.faq-card:hover::after {
+  opacity: 1;
+  background-position: -20% 100%;
+}
+
+.faq-card-tag {
+  position: absolute;
+  z-index: 2;
+  top: -16px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--grad-primary);
+  box-shadow: 0 8px 18px rgba(109, 74, 255, 0.35);
+  animation: faqTagPulse 2.6s ease-in-out infinite;
+}
+
+.faq-card:hover .faq-card-tag {
+  animation-play-state: paused;
+  transform: scale(1.08) rotate(-3deg);
+  transition: transform 0.3s var(--ease-out, ease);
+}
+
+@keyframes faqTagPulse {
+  0%,
+  100% {
+    box-shadow: 0 8px 18px rgba(109, 74, 255, 0.35);
+  }
+  50% {
+    box-shadow: 0 8px 22px rgba(109, 74, 255, 0.55), 0 0 0 6px rgba(109, 74, 255, 0.08);
+  }
+}
+
+.faq-card-q {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0 10px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.faq-card-a {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .faq-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .faq-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+/* --- Contact --- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.contact-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 32px;
+}
+
+.field-light {
+  margin-bottom: 16px;
+}
+
+.field-light label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--navy-900);
+}
+
+.field-light input,
+.field-light textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: #fafbfd;
+}
+
+.field-light textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.field-light input:focus,
+.field-light textarea:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
+  border-color: var(--teal);
+}
+
+.contact-submit-btn {
+  width: 100%;
+}
+
+/* --- Contact info: organic blob panel (signature element) ---
+   A soft violet backdrop panel holds two brand-gradient "blob" shapes
+   (classic asymmetric border-radius trick) that gently drift, with a
+   white card of its own — also asymmetric-radius, like a leaf — floating
+   on top holding the actual contact details. Same idea as the Wavni
+   reference, rebuilt entirely in this site's own violet/teal/blue tokens. */
+.contact-info-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--violet-light);
+  min-height: 380px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-blob {
+  position: absolute;
+  border-radius: 62% 38% 45% 55% / 55% 40% 60% 45%;
+  animation: contactBlobDrift 14s ease-in-out infinite alternate;
+}
+
+.contact-blob-1 {
+  width: 300px;
+  height: 300px;
+  top: -60px;
+  right: -70px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--brand-dark) 100%);
+  opacity: 0.9;
+}
+
+.contact-blob-2 {
+  width: 200px;
+  height: 200px;
+  bottom: -60px;
+  left: -50px;
+  background: linear-gradient(135deg, var(--blue) 0%, var(--teal) 100%);
+  opacity: 0.75;
+  border-radius: 45% 55% 60% 40% / 45% 60% 40% 55%;
+  animation-delay: -6s;
+}
+
+@keyframes contactBlobDrift {
+  0% {
+    border-radius: 62% 38% 45% 55% / 55% 40% 60% 45%;
+    transform: rotate(0deg) scale(1);
+  }
+  100% {
+    border-radius: 45% 55% 60% 40% / 40% 55% 45% 60%;
+    transform: rotate(8deg) scale(1.04);
+  }
+}
+
+.contact-info-card {
+  position: relative;
+  z-index: 2;
+  background: #fff;
+  /* Asymmetric "leaf" radius — the one deliberate shape choice, echoing
+     the blobs behind it without competing with them. */
+  border-radius: 26px 26px 26px 88px;
+  padding: 36px 32px;
+  max-width: 320px;
+  width: 100%;
+  box-shadow: 0 24px 50px rgba(27, 18, 64, 0.18);
+}
+
+.contact-info-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-info-card .line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.contact-info-card .line a {
+  color: var(--ink);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.contact-info-card .line a:hover {
+  color: var(--teal);
+}
+
+.contact-info-card .line svg {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+
+.contact-info-card .by {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-blob {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   Bottom CTA gradient banner (Step 8)
+   ========================================================= */
+.cta-banner-section {
+  padding-bottom: 0;
+}
+
+.cta-banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--grad-primary);
+  padding: 64px 40px;
+  text-align: center;
+  box-shadow: 0 30px 60px rgba(76, 45, 209, 0.28);
+}
+
+.cta-banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.cta-banner-content h2 {
+  color: #fff;
+  font-size: clamp(24px, 3.4vw, 34px);
+  margin: 0 0 14px;
+}
+
+.cta-banner-content p {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 15.5px;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
+.cta-banner-btn {
+  background-image: linear-gradient(120deg, #ffffff 0%, #f1eeff 50%, #ffffff 100%);
+  color: var(--brand-dark);
+}
+
+.cta-banner-btn:hover:not(:disabled) {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Purely decorative low-opacity rings in the corners, like the reference. */
+.cta-banner-shape {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.cta-banner-shape-1 {
+  width: 180px;
+  height: 180px;
+  top: -70px;
+  left: -60px;
+}
+
+.cta-banner-shape-2 {
+  width: 260px;
+  height: 260px;
+  bottom: -120px;
+  right: -80px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 640px) {
+  .cta-banner {
+    padding: 44px 22px;
+  }
+}
+
+/* --- Testimonials / customer reviews (Step 14) ---
+   A horizontally auto-scrolling marquee: the track holds the review list
+   twice back-to-back and animates translateX from 0 to -50%, so once the
+   first copy has scrolled fully offscreen the second copy is sitting
+   exactly where the first one started — no visible jump/reset. Pauses on
+   hover/focus so a reader isn't chasing a moving quote. */
+.testimonials-section {
+  overflow: hidden;
+}
+
+.testimonial-marquee {
+  position: relative;
+  margin-top: 8px;
+  overflow: hidden;
+  /* Soft fade at both edges so cards don't hard-cut at the viewport
+     boundary — they dissolve into the section background instead. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.testimonial-track {
+  display: flex;
+  gap: 22px;
+  width: max-content;
+  padding: 4px 0 8px;
+  animation: testimonial-scroll 38s linear infinite;
+}
+
+.testimonial-marquee:hover .testimonial-track,
+.testimonial-marquee:focus-within .testimonial-track {
+  animation-play-state: paused;
+}
+
+@keyframes testimonial-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    /* Exactly half the track's width, since the track is the review list
+       doubled — this is what makes the loop seamless. */
+    transform: translateX(-50%);
+  }
+}
+
+.testimonial-card {
+  flex: 0 0 320px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 26px 24px;
+  box-shadow: 0 10px 30px rgba(21, 15, 46, 0.06);
+}
+
+.testimonial-stars {
+  display: flex;
+  gap: 2px;
+  color: #ffb340;
+  margin-bottom: 14px;
+}
+
+.testimonial-quote {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink);
+  margin: 0 0 20px;
+}
+
+.testimonial-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.testimonial-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  background-image: linear-gradient(120deg, var(--teal) 0%, var(--blue) 45%, #c24ae0 75%, var(--teal) 100%);
+  background-size: 240% 240%;
+  animation: btn-gradient-flow 7s ease-in-out infinite;
+}
+
+.testimonial-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.testimonial-role {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .testimonial-card {
+    flex-basis: 260px;
+    padding: 22px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-track {
+    animation: none;
+  }
+  .testimonial-marquee {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .testimonial-avatar {
+    animation: none;
+  }
+}
+
+/* --- Footer --- */
+/* --- Footer: dark-navy bar, bookending the header's navy pill nav.
+   Single centered column instead of the old 4-column layout (which had
+   "FAQs" listed in two different columns and a "Company" column that only
+   ever held a second copy of the Contact link). --- */
+footer {
+  position: relative;
+  background: var(--navy-900);
+  color: rgba(255, 255, 255, 0.6);
+  padding: 34px 0 0;
+  border-top: none;
+  overflow: hidden;
+}
+
+.footer-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 40px;
+  text-align: left;
+  padding-bottom: 22px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-col-brand {
+  align-items: flex-start;
+}
+
+.footer-col-links {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.footer-logo .logo-mark {
+  width: 22px;
+  height: 22px;
+}
+
+.contact-info-brand .logo-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.footer-tagline {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.55;
+  max-width: 320px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 24px;
+}
+
+.footer-nav a {
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.footer-nav a:hover {
+  color: var(--teal-light);
+}
+
+.footer-contact-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.footer-contact-line a {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.footer-contact-line a:hover {
+  color: var(--teal-light);
+}
+
+.footer-bottom {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 0;
+  font-size: 12px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* --- Footer bubble animation: small dots that continuously drift up
+   from the bottom of the dark footer bar, like rising bubbles. Purely
+   decorative, behind the footer content (z-index 0), and ignores
+   pointer events so it never blocks clicks on the nav/links above it. */
+.footer-bubbles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.footer-bubble {
+  position: absolute;
+  bottom: -40px;
+  left: var(--bx, 10%);
+  width: var(--bs, 8px);
+  height: var(--bs, 8px);
+  border-radius: 50%;
+  background: rgba(185, 166, 255, 0.35);
+  box-shadow: 0 0 8px rgba(185, 166, 255, 0.25);
+  animation: footer-bubble-rise var(--bd, 12s) ease-in var(--bdel, 0s) infinite;
+}
+
+.footer-bubble:nth-child(3n) {
+  background: rgba(110, 210, 255, 0.3);
+  box-shadow: 0 0 8px rgba(110, 210, 255, 0.22);
+}
+
+.footer-bubble:nth-child(4n) {
+  background: rgba(255, 138, 76, 0.25);
+  box-shadow: 0 0 8px rgba(255, 138, 76, 0.18);
+}
+
+@keyframes footer-bubble-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-320px) translateX(var(--bx-drift, 12px));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-bubble {
+    animation: none;
+    display: none;
+  }
+}
+
+/* Footer: below ~760px there isn't room for a true left/right split, so
+   it drops back to a single centered column (same as before Step 12). */
+@media (max-width: 760px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+  .footer-col-brand,
+  .footer-col-links {
+    align-items: center;
+    text-align: center;
+  }
+  .footer-tagline {
+    max-width: 380px;
+  }
+  .footer-nav {
+    justify-content: center;
+  }
+}
+
+/* --- Responsive --- */
+
+/* Laptop / small desktop: tighten spacing, no structural changes yet */
+@media (max-width: 1180px) {
+  .wrap {
+    padding: 0 22px;
+  }
+  .hero-grid {
+    gap: 36px;
+    padding: 0 22px;
+  }
+}
+
+/* Tablet: nav collapses into hamburger, hero stacks, contact stacks */
+@media (max-width: 920px) {
+  .hero-blob {
+    display: none;
+  }
+  .site-header {
+    padding: 16px 14px 0;
+  }
+  .nav {
+    height: 56px;
+    padding: 0 6px 0 18px;
+  }
+  .navlinks,
+  .nav-cta-desktop,
+  .nav-account {
+    display: none;
+  }
+  .nav-toggle {
+    display: flex;
+  }
+  .nav-mobile {
+    display: block;
+  }
+
+  .page section {
+    padding: 56px 0;
+  }
+
+  .hero {
+    padding: 52px 0 64px !important;
+  }
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-visual {
+    margin-top: 40px;
+  }
+  .leads-chip {
+    right: 10px;
+  }
+  .mockup-live-badge {
+    right: 16px;
+  }
+
+  .contact-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .gen-card {
+    padding: 28px 20px;
+  }
+}
+
+/* Mobile: single-column forms, stacked footer, tighter type/table */
+@media (max-width: 640px) {
+  .wrap {
+    padding: 0 18px;
+  }
+
+  .page section {
+    padding: 44px 0;
+  }
+
+  .section-head {
+    margin-bottom: 30px;
+  }
+
+  .hero-sub {
+    max-width: none;
+  }
+  .hero-badges {
+    gap: 16px;
+  }
+  .leads-chip {
+    position: static;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    width: 100%;
+  }
+  .hero-cta-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-cta-row .btn {
+    justify-content: center;
+  }
+  .mockup-rail {
+    display: none;
+  }
+  .mockup-stats-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mockup-stats-row .mockup-stat-card:last-child {
+    grid-column: 1 / -1;
+  }
+  .mockup-columns {
+    grid-template-columns: 1fr;
+  }
+  .mockup-live-badge {
+    font-size: 11px;
+    padding: 6px 12px;
+  }
+  .mockup-donut-card {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .search-form-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .field,
+  .field-small {
+    flex: 1 1 auto;
+  }
+
+  .gen-card {
+    padding: 22px 16px;
+    border-radius: 18px;
+  }
+
+  .progress-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actions-row {
+    justify-content: stretch;
+    flex-direction: column;
+  }
+  .actions-row .btn {
+    width: 100%;
+  }
+
+  .results-table th,
+  .results-table td {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .contact-form {
+    padding: 22px;
+  }
+
+  .faq-section {
+    padding: 64px 0;
+  }
+  .faq-card {
+    padding: 28px 20px 22px;
+  }
+  .faq-card-q {
+    font-size: 16.5px;
+  }
+  .faq-card-a {
+    font-size: 14px;
+  }
+
+  /* Full-bleed header on phones: below 920px the top bar already turns
+     into a hamburger + a slide-down "card" (see .nav-mobile), but both
+     were still inset from the screen edges by .site-header's own
+     padding, leaving a visible strip of the page background on each
+     side — looked like the menu was "floating" instead of anchored to
+     the edges. On phones specifically (not the 641-920px tablet range,
+     which keeps the rounded floating pill look) we drop that padding
+     entirely so the top bar and its dropdown both run edge-to-edge. */
+  .site-header {
+    padding: 0;
+  }
+  .nav {
+    border-radius: 0;
+    padding: 0 16px;
+    box-shadow: 0 4px 16px rgba(8, 19, 38, 0.22);
+  }
+  .nav-mobile {
+    margin: 0;
+    border-radius: 0 0 20px 20px;
+  }
+}
+
+/* Small mobile phones */
+@media (max-width: 400px) {
+  .logo {
+    font-size: 15px;
+  }
+  .logo-mark {
+    width: 26px;
+    height: 26px;
+  }
+  .hero h1 {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+  .btn {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+  .code-card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition: none !important;
+  }
+}
+
+/* --- Search source toggle (Google / Shopify Catalog) --- */
+.source-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.source-toggle-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease,
+    transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
+}
+
+.source-toggle-btn svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.source-toggle-btn:hover:not(:disabled):not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.source-toggle-btn.active {
+  background: var(--grad-primary, linear-gradient(135deg, var(--teal), var(--sky)));
+  border-color: transparent;
+  color: #06231f;
+  box-shadow: 0 10px 26px rgba(23, 184, 144, 0.35);
+  transform: translateY(-1px);
+}
+
+/* Optional accent variants: add className="source-toggle-btn active sky"
+   or "... pink" on a specific toggle to use the new light-blue / light-pink
+   theme colors instead of the default teal active state. */
+.source-toggle-btn.active.sky {
+  background: var(--sky);
+  border-color: var(--sky);
+  color: #06263f;
+}
+
+.source-toggle-btn.active.pink {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #3f0620;
+}
+
+.source-toggle-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.field select {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: #fafbfd;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field select:focus {
+  border-color: var(--teal);
+}
+
+/* =========================================================
+   Trusted By — "How it finds your leads" timeline infographic
+   (Step 16 — circular step markers instead of rectangular cards: a
+   through-line runs straight through the center of each icon circle
+   (each circle has an opaque fill, so the line visually "enters" and
+   "exits" it rather than overlapping the icon), with a pulsing ring
+   around the circle. No card box/border/shadow around the copy — step
+   label, title, and description sit as plain centered text underneath.
+   Colors come from --tl-color / --tl-color-soft set inline per item in
+   TrustedBy.jsx.)
+   ========================================================= */
+.trusted-by {
+  padding: 60px 0 !important;
+}
+
+.trusted-by-inner {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+  text-align: center;
+}
+
+.trusted-by-caption {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 0 0 40px;
+}
+
+.timeline-infographic {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+/* The through-line sits at the vertical center of the 76px circles
+   (38px) and flows through the brand hues the same slow way the
+   buttons/accent text do, so the "connection" between steps feels
+   alive rather than a static ruler. */
+.timeline-connector {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-image: linear-gradient(90deg, var(--teal), var(--blue), var(--coral), var(--pink), var(--teal));
+  background-size: 300% 100%;
+  animation: btn-shimmer-line 10s linear infinite;
+  opacity: 0.55;
+}
+
+@keyframes btn-shimmer-line {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 300% 0%;
+  }
+}
+
+@keyframes timeline-shimmer-line-vertical {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 0% 300%;
+  }
+}
+
+.timeline-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* The circle itself is the connector "node" — opaque background so the
+   line behind it is hidden under the circle, not crossing the icon. */
+.timeline-circle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 3px solid var(--tl-color, var(--teal));
+  box-shadow: 0 10px 24px rgba(21, 15, 46, 0.08);
+  margin-bottom: 20px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.timeline-item:hover .timeline-circle {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 16px 32px rgba(21, 15, 46, 0.14);
+}
+
+.timeline-circle-ping {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--tl-color, var(--teal));
+  opacity: 0.5;
+  animation: timeline-dot-ping 2.4s ease-out infinite;
+  animation-delay: calc(var(--tl-i, 0) * 0.3s);
+}
+
+@keyframes timeline-dot-ping {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  75%,
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+.timeline-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tl-color, var(--teal));
+}
+
+.timeline-text {
+  max-width: 230px;
+  margin: 0 auto;
+}
+
+.timeline-step {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tl-color, var(--teal));
+  margin-bottom: 6px;
+}
+
+.timeline-label {
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.timeline-desc {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-connector {
+    animation: none;
+  }
+  .timeline-circle-ping {
+    animation: none;
+    display: none;
+  }
+}
+
+/* =========================================================
+   Product Showcase — "See it in action" split section (Step 6)
+   ========================================================= */
+.product-showcase {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-showcase-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 56px;
+  align-items: center;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 28px;
+  position: relative;
+  z-index: 2;
+}
+
+.product-showcase-photo-wrap {
+  position: relative;
+}
+
+.product-showcase-photo-wrap svg {
+  overflow: hidden;
+}
+
+.product-showcase-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius);
+  display: block;
+  box-shadow: 0 24px 50px rgba(20, 16, 43, 0.14);
+}
+
+.product-showcase-blob {
+  position: absolute;
+  z-index: -1;
+  bottom: -50px;
+  left: -50px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--teal-light), transparent 70%);
+  opacity: 0.55;
+}
+
+.product-showcase-copy .eyebrow {
+  color: var(--teal);
+}
+
+.product-showcase-copy h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  margin-bottom: 18px;
+}
+
+.showcase-checklist {
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.showcase-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.showcase-checklist .check-icn {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--violet-light);
+  color: var(--teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mockup of the actual results table (real column headers, blurred sample
+   values) — reuses the real product UI instead of a fabricated phone app. */
+.showcase-mockup {
+  margin-top: 32px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 40px rgba(20, 16, 43, 0.1);
+  overflow: hidden;
+}
+
+.showcase-mockup-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.showcase-mockup-head span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.showcase-mockup table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.showcase-mockup th {
+  text-align: left;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.showcase-mockup td {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  filter: blur(3px);
+  user-select: none;
+}
+
+/* Floating "chip" cards overlapping the left illustration's edges — mirrors
+   the reference's floating info cards over its hero photo. Absolutely
+   positioned against .product-showcase-photo-wrap (position: relative). */
+.showcase-float-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: 0 16px 34px rgba(20, 16, 43, 0.14);
+  max-width: 220px;
+  z-index: 3;
+}
+
+.showcase-float-card--top {
+  top: -18px;
+  left: -18px;
+}
+
+.showcase-float-card--bottom {
+  bottom: -18px;
+  right: -18px;
+}
+
+.showcase-float-icn {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--violet-light);
+  color: var(--teal);
+}
+
+.showcase-float-icn--pink {
+  background: var(--pink-light);
+  color: var(--pink);
+}
+
+.showcase-float-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.showcase-float-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Blob sitting behind the small device mockup on the right column, plus
+   the wrapping element that gives it a positioning context. */
+.showcase-device {
+  position: relative;
+}
+
+.showcase-device-blob {
+  position: absolute;
+  z-index: -1;
+  top: -24px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--sky-light), transparent 70%);
+  opacity: 0.8;
+}
+
+/* Step 11 (Polish & test) — mobile pass for the two Step 4/6 sections that
+   had no responsive rules at all: TrustedBy's icon row could wrap into an
+   uneven ragged layout on small screens, ProductShowcase's 2-column grid
+   was never allowed to stack, and its embedded results-table mockup had no
+   horizontal-scroll fallback (it would silently overflow the card on
+   narrow phones). */
+@media (max-width: 920px) {
+  .product-showcase-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .product-showcase-photo-wrap {
+    max-width: 340px;
+    margin: 0 auto;
+  }
+  .showcase-float-card--top {
+    top: -14px;
+    left: -10px;
+  }
+  .showcase-float-card--bottom {
+    bottom: -14px;
+    right: -10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .showcase-float-card {
+    position: static;
+    max-width: none;
+    margin: 10px 0 0;
+  }
+  .timeline-infographic {
+    flex-direction: column;
+    gap: 28px;
+  }
+  .timeline-connector {
+    top: 0;
+    left: 37px;
+    right: auto;
+    width: 2px;
+    height: 100%;
+    background-image: linear-gradient(180deg, var(--teal), var(--blue), var(--coral), var(--pink), var(--teal));
+    background-size: 100% 300%;
+    animation: timeline-shimmer-line-vertical 10s linear infinite;
+  }
+  .timeline-item {
+    flex-direction: row;
+    align-items: flex-start;
+    text-align: left;
+    gap: 18px;
+  }
+  .timeline-circle {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .timeline-text {
+    text-align: left;
+    max-width: none;
+    padding-top: 6px;
+  }
+  .product-showcase-copy h2 {
+    font-size: clamp(21px, 6vw, 26px);
+  }
+  /* Was: overflow-x: auto + table min-width: 480px. On real phone widths
+     (~320–390px) that forced the 4-column table wider than its own card,
+     silently cutting the "Email" column off the right edge with no visible
+     scrollbar hint — read as a broken/half-rendered card. Fix: let the
+     table live at 100% of the card's width and use a fixed layout with
+     ellipsis truncation per cell, so all 4 columns always fit fully on
+     screen instead of overflowing. */
+  .showcase-mockup {
+    overflow-x: hidden;
+  }
+  .showcase-mockup table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .showcase-mockup th,
+  .showcase-mockup td {
+    padding: 9px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Very small phones (iPhone SE / small Android, ~360px and under) — the
+   4-column table is still tight even fully within the card, so drop the
+   least essential column (Email — already shown in full in the
+   "Email extracted" floating card above) and give the rest a little more
+   breathing room. */
+@media (max-width: 400px) {
+  .showcase-mockup th:nth-child(4),
+  .showcase-mockup td:nth-child(4) {
+    display: none;
+  }
+  .showcase-mockup th,
+  .showcase-mockup td {
+    padding: 9px 6px;
+    font-size: 10.5px;
+  }
+}
+
+/* =========================================================
+   Why Choose Us — 4 feature cards
+   ========================================================= */
+.why-choose {
+  background: var(--bg);
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.why-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Lift + rotation now come from the useTilt() inline transform (Step 7);
+   hover here only needs to add the shadow, so the two never fight. */
+.why-card:hover {
+  box-shadow: 0 24px 48px rgba(8, 19, 38, 0.1);
+}
+
+.why-card h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.why-card p {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.why-icn {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  color: #fff;
+}
+
+.why-icn-teal { background: linear-gradient(135deg, var(--teal), #0f9c78); }
+.why-icn-coral { background: linear-gradient(135deg, var(--coral), #ff8a3d); }
+.why-icn-sky { background: linear-gradient(135deg, var(--sky), #2f6fe0); }
+.why-icn-pink { background: linear-gradient(135deg, var(--pink), #d94f8a); }
+.why-icn-violet { background: linear-gradient(135deg, var(--violet), #6d4fd4); }
+/* Step 5 — clean single-hue badges for the reordered/recolored feature
+   set: pure brand violet for the lead card, genuine green for the last. */
+.why-icn-brand { background: linear-gradient(135deg, var(--teal), var(--brand-dark)); }
+.why-icn-green { background: linear-gradient(135deg, var(--accent-green), #0f7d5f); }
+
+@media (max-width: 920px) {
+  .why-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   How It Works — 3-step timeline
+   ========================================================= */
+.how-it-works {
+  background: var(--bg);
+}
+
+.steps-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+  margin-top: 20px;
+}
+
+.step-item {
+  flex: 0 0 220px;
+  text-align: center;
+  position: relative;
+}
+
+.step-circle-wrap {
+  position: relative;
+  width: 76px;
+  margin: 0 auto 14px;
+}
+
+.step-circle {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card);
+  border: 2px solid var(--line);
+  box-shadow: 0 12px 28px rgba(8, 19, 38, 0.08);
+}
+
+/* Step 1 (Search) — light outlined circle, colored icon */
+.step-circle-teal { color: var(--teal); border-color: rgba(23, 184, 144, 0.35); }
+
+/* Steps 2 & 3 (We Fetch / Download) — solid gradient-filled circles with a
+   white icon, matching the reference screenshot */
+.step-circle-coral {
+  background: linear-gradient(135deg, var(--coral), #ff8a3d);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 14px 28px rgba(255, 107, 74, 0.35);
+}
+.step-circle-violet {
+  background: linear-gradient(135deg, var(--violet), #6d4fd4);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 14px 28px rgba(139, 111, 239, 0.35);
+}
+
+.step-num {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--bg);
+}
+
+.step-item h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.step-item p {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 190px;
+  margin: 0 auto;
+}
+
+.step-dashed {
+  flex: 1 1 60px;
+  height: 0;
+  border-top: 2px dashed var(--line);
+  margin-top: 38px;
+  min-width: 40px;
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-circle,
+  .step-num,
+  .step-dashed {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.how-cta {
+  text-align: center;
+  margin-top: 44px;
+}
+
+@media (max-width: 760px) {
+  .steps-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+  .step-dashed {
+    display: none;
+  }
+}
+
+/* =========================================================
+   Stats Bar — dark strip with 4 stats
+   ========================================================= */
+.stats-bar-section {
+  padding: 0 !important;
+}
+
+.stats-strip {
+  background: var(--navy-900);
+  border-radius: 20px;
+  padding: 30px 40px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.stats-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stats-strip-icn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stats-strip-icn-teal { background: rgba(23, 184, 144, 0.18); color: var(--teal-light); }
+.stats-strip-icn-coral { background: rgba(255, 107, 74, 0.18); color: #ff9270; }
+.stats-strip-icn-sky { background: rgba(79, 168, 255, 0.18); color: var(--sky); }
+.stats-strip-icn-pink { background: rgba(255, 111, 168, 0.18); color: var(--pink); }
+.stats-strip-icn-violet { background: rgba(139, 111, 239, 0.18); color: #b6a4ff; }
+
+.stats-strip-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-strip-value {
+  font-family: 'Sora', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: #fff;
+}
+
+.stats-strip-label {
+  font-size: 12.5px;
+  color: #9fadc0;
+}
+
+@media (max-width: 760px) {
+  .stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .stats-strip {
+    grid-template-columns: 1fr;
+  }
+}
+/* ------------------------------------------------------------------ */
+/* Step 6 — "Generate Leads" branded micro-loading flash (TransitionFlashProvider) */
+/* ------------------------------------------------------------------ */
+.route-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 120% at 50% 50%, var(--navy-800) 0%, var(--navy-900) 100%);
+}
+
+.route-flash-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+}
+
+.route-flash-mark svg {
+  position: relative;
+  z-index: 1;
+}
+
+.route-flash-spinner {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 3px solid rgba(94, 224, 188, 0.18);
+  border-top-color: var(--teal-light);
+  animation: route-flash-spin 0.7s linear infinite;
+}
+
+@keyframes route-flash-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}/* ==========================================================================
+   ADD-ON: "Show more leads" button + full leads modal with a custom,
+   on-theme slim slide-scrollbar. Paste this block at the very END of
+   styles.css (after everything already there). Uses only variables and
+   keyframes (gradientShift / genEyebrowPulse) that already exist in the
+   file, so it recolors automatically if the theme variables ever change.
+   ========================================================================== */
+
+.show-more-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.btn-show-more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-show-more::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  padding: 1.5px;
+  background: linear-gradient(120deg, rgba(23, 184, 144, 0.8), rgba(109, 74, 255, 0.7), rgba(255, 111, 168, 0.7), rgba(23, 184, 144, 0.8));
+  background-size: 280% 280%;
+  animation: gradientShift 5s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.btn-show-more:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(109, 74, 255, 0.35);
+}
+
+.btn-show-more-count {
+  background: linear-gradient(135deg, var(--teal), #c24ae0);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-show-more::before {
+    animation: none;
+  }
+}
+
+/* --- Full leads modal --- */
+
+.leads-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  animation: leadsModalFadeIn 0.18s ease;
+}
+
+@keyframes leadsModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.leads-modal {
+  width: 100%;
+  max-width: 1040px;
+  max-height: 85vh;
+  background: #0c1c30;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: leadsModalPop 0.22s ease;
+}
+
+@keyframes leadsModalPop {
+  from { transform: scale(0.96) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leads-modal-overlay,
+  .leads-modal {
+    animation: none;
+  }
+}
+
+.leads-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 26px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(90deg, rgba(23, 184, 144, 0.12), rgba(109, 74, 255, 0.1));
+  flex-shrink: 0;
+}
+
+.leads-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.leads-modal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  box-shadow: 0 0 0 0 rgba(94, 224, 188, 0.6);
+  animation: genEyebrowPulse 2s ease-out infinite;
+  flex-shrink: 0;
+}
+
+.leads-modal-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9fadc0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-left: 4px;
+}
+
+.leads-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.leads-modal-close:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(255, 138, 117, 0.4);
+  transform: rotate(90deg);
+}
+
+.leads-modal-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 20px 10px 24px 26px;
+  gap: 4px;
+}
+
+.leads-modal-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-right: 14px;
+}
+
+.leads-modal-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Reuse the same dark-glass look the results table already has inside
+   .gen-card, but scoped to the modal (which sits outside .gen-card).
+   NOTE: intentionally NO backdrop-filter here. This wrapper sits on top
+   of the modal's own solid #0c1c30 background, so blurring "what's
+   behind it" was doing nothing visually anyway — but combined with the
+   sticky table header below and fast scrolling, it forced Chrome to
+   recompute the blur every frame and caused the content to flash blank
+   for a moment. Removing it fixes that with no visual change. */
+.leads-modal-scroll .table-wrapper {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), #0c1c30;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.leads-modal-scroll .results-table {
+  color: #e6ecf5;
+}
+
+.leads-modal-scroll .results-table thead tr {
+  /* Solid, opaque color across the whole header row instead of a
+     gradient on each individual <th> — a per-cell gradient restarts at
+     every column's own width and reads as alternating color blocks
+     rather than one smooth header. */
+  background: #101f34;
+  box-shadow: inset 0 -2px 0 0 rgba(23, 184, 144, 0.5), inset 0 -2px 6px 0 rgba(109, 74, 255, 0.35);
+}
+
+.leads-modal-scroll .results-table th {
+  /* Layered on top of a solid color instead of being left semi-see-
+     through — a translucent sticky header over fast-moving rows is the
+     other half of the same flicker problem, so this makes sure the
+     header itself stays fully opaque while scrolling. */
+  background: transparent;
+  color: #cdd6e6;
+  border-bottom: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.leads-modal-scroll .results-table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.leads-modal-scroll .results-table tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.leads-modal-scroll .results-table tr:hover td {
+  background: linear-gradient(90deg, rgba(23, 184, 144, 0.08), rgba(109, 74, 255, 0.08));
+}
+
+.leads-modal-scroll .cell-muted,
+.leads-modal-scroll .badge-best-guess {
+  color: #8b96a8;
+}
+
+.leads-modal-scroll .results-table a {
+  color: #7fd6ff;
+}
+
+.leads-modal-scroll .results-table a:hover {
+  color: #a6e6ff;
+}
+
+/* --- The custom slim slide-scrollbar --- */
+
+.leads-modal-trackwrap {
+  width: 16px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.leads-modal-track {
+  position: relative;
+  width: 6px;
+  height: 100%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+}
+
+.leads-modal-thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent-green), var(--teal) 50%, var(--pink));
+  background-size: 100% 220%;
+  animation: gradientShift 6s ease infinite;
+  cursor: grab;
+  box-shadow: 0 0 10px rgba(109, 74, 255, 0.5);
+  transition: box-shadow 0.15s ease, width 0.15s ease;
+  touch-action: none;
+  will-change: transform;
+}
+
+.leads-modal-thumb:hover,
+.leads-modal-thumb.is-dragging {
+  width: 9px;
+  box-shadow: 0 0 16px rgba(109, 74, 255, 0.7);
+}
+
+.leads-modal-thumb.is-dragging {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leads-modal-thumb {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .leads-modal {
+    max-height: 92vh;
+    border-radius: 20px;
+  }
+
+  .leads-modal-header {
+    padding: 16px 18px;
+  }
+
+  .leads-modal-title {
+    font-size: 16px;
+  }
+
+  .leads-modal-body {
+    padding: 14px 6px 16px 16px;
+  }
+}
+
+/* ==========================================================================
+   ADD-ON: shows the live "Scraping stores…" progress bar inside the full
+   leads modal too (above the table), not just on the generator card
+   behind it. Paste this block at the very END of styles.css, after the
+   other add-on blocks (show-more button, faq/comments merge, if added).
+   Mirrors the exact dark-glass treatment already used for
+   `.gen-card .progress-panel` — just scoped to `.leads-modal-progress`
+   instead, since the modal sits outside `.gen-card`.
+   ========================================================================== */
+
+.leads-modal-progress {
+  padding: 4px 26px 0;
+  flex-shrink: 0;
+}
+
+.leads-modal-progress .progress-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  margin-top: 0;
+}
+
+.leads-modal-progress .status-badge {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.leads-modal-progress .status-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.leads-modal-progress .status-searching,
+.leads-modal-progress .status-scraping,
+.leads-modal-progress .status-pending {
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.leads-modal-progress .status-searching::before,
+.leads-modal-progress .status-scraping::before,
+.leads-modal-progress .status-pending::before {
+  animation: genEyebrowPulse 1.4s ease-out infinite;
+}
+
+.leads-modal-progress .status-completed {
+  color: var(--teal-light);
+  background: rgba(23, 184, 144, 0.14);
+  border-color: rgba(94, 224, 188, 0.4);
+}
+
+.leads-modal-progress .status-failed,
+.leads-modal-progress .status-cancelled {
+  color: #ff8a75;
+  background: rgba(220, 74, 48, 0.14);
+  border-color: rgba(255, 138, 117, 0.4);
+}
+
+.leads-modal-progress .results-count {
+  color: #9fadc0;
+}
+
+.leads-modal-progress .progress-bar-track {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.leads-modal-progress .progress-bar-fill {
+  background: linear-gradient(90deg, var(--teal), #6d4aff, #ff6fa8);
+  background-size: 200% 100%;
+  animation: gradientShift 3s ease infinite;
+  box-shadow: 0 0 12px rgba(109, 74, 255, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leads-modal-progress .progress-bar-fill {
+    animation: none;
+  }
+}
+
+.leads-modal-progress .progress-meta {
+  color: #9fadc0;
+  white-space: normal;
+}
+
+.leads-modal-progress .blocked-warning {
+  background: rgba(250, 204, 21, 0.1);
+  border-color: rgba(250, 204, 21, 0.35);
+  color: #fde68a;
+}
+
+@media (max-width: 640px) {
+  .leads-modal-progress {
+    padding: 4px 16px 0;
+  }
+}
+
+/* ==========================================================================
+   FAQ + Comments merge — v4: FAQ accordion is its own solid card (in
+   front), and the comment column scrolls straight upward *behind* it —
+   tucked under the card's edge via negative margin + z-index — instead
+   of sitting in its own flat rectangular panel or a rotated/curved ribbon.
+   ========================================================================== */
+
+.faq-merge {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+.faq-merge-left {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 480px;
+  min-width: 0;
+  max-width: 520px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 30px 70px rgba(45, 24, 110, 0.16);
+  padding: 10px 40px;
+}
+
+.faq-merge-right {
+  /* Pulled out of the flex flow and positioned absolutely so it isn't
+     capped by the section's max-width — it now stretches from behind
+     the card's right edge all the way toward the viewport edge instead
+     of stopping partway across, closing the empty gap that used to sit
+     to the right of the FAQ card. */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 480px;
+  z-index: 1;
+  width: 48vw;
+  max-width: 940px;
+  /* Tucks the ribbon in behind the card's right edge instead of sitting
+     next to it in its own box. */
+  padding-left: 40px;
+  pointer-events: none;
+}
+
+/* --- FAQ accordion (left card) --- */
+
+.faq-acc-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.faq-acc-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.faq-acc-item:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.faq-acc-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 4px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.faq-acc-tag {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  color: #fff;
+  background: var(--grad-primary);
+}
+
+.faq-acc-q-text {
+  flex: 1;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.faq-acc-chevron {
+  flex-shrink: 0;
+  display: flex;
+  color: var(--muted);
+}
+
+.faq-acc-chevron svg {
+  transition: transform 0.3s ease;
+}
+
+.faq-acc-item.is-open .faq-acc-chevron svg {
+  transform: rotate(180deg);
+  color: var(--teal);
+}
+
+.faq-acc-item.is-open .faq-acc-tag {
+  box-shadow: 0 0 0 4px rgba(109, 74, 255, 0.12);
+}
+
+/* Height-animated answer panel — the `grid-template-rows: 0fr -> 1fr`
+   trick lets a block of unknown height expand/collapse smoothly with a
+   pure CSS transition (no JS height measuring, no fixed max-height guess). */
+.faq-acc-answer-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.faq-acc-item.is-open .faq-acc-answer-wrap {
+  grid-template-rows: 1fr;
+}
+
+.faq-acc-answer-inner {
+  overflow: hidden;
+}
+
+.faq-acc-answer {
+  margin: 0 0 22px;
+  padding-left: 54px;
+  padding-right: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* --- The comment ribbon: three stacked rows, each scrolling sideways
+   behind the card (top row + the original middle row + a new bottom
+   row), instead of a single strip. --- */
+
+.comments-ribbon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  overflow: hidden;
+}
+
+.comments-row {
+  position: relative;
+  overflow: hidden;
+  /* Fades cards in on one side and out on the other, reinforcing the
+     "comments keep drifting out from behind the FAQ card" feel. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 16%, #000 84%, transparent 100%);
+}
+
+.comments-track {
+  display: flex;
+  flex-direction: row;
+  gap: 20px;
+  width: max-content;
+  animation-name: comments-scroll-right;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.comments-track.dir-left {
+  animation-name: comments-scroll-left;
+}
+
+@keyframes comments-scroll-right {
+  0% {
+    /* Exactly half the track's width, since the track is the comment
+       list doubled — makes the loop seamless instead of snapping. */
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes comments-scroll-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.comment-card {
+  flex-shrink: 0;
+  width: 210px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 16px 34px rgba(45, 24, 110, 0.14);
+}
+
+.comment-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.comment-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 11.5px;
+  color: #fff;
+  background-size: 240% 240%;
+  animation: btn-gradient-flow 7s ease-in-out infinite;
+}
+
+.comment-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.comment-name {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.comment-time {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.comment-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+@media (max-width: 980px) {
+  /* Not enough width for the ribbon to read well behind the card —
+     drop it and let the accordion take the full row. */
+  .faq-merge-right {
+    display: none;
+  }
+
+  .faq-merge-left {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .faq-merge-left {
+    padding: 8px 22px;
+  }
+
+  .faq-acc-answer {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comments-track {
+    animation: none;
+  }
+  .comment-avatar {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   FIX: "Cancel job" button turning into a big circle after an export
+   succeeds. Root cause: .actions-row is a flex row with no align-items
+   set, so it defaults to `stretch`. The Export button's wrapper grows
+   taller once the "Exported N rows…" success line appears underneath it,
+   and stretch then forces the Cancel job button (its flex sibling) to
+   match that new height — with the button's large pill border-radius,
+   a short-and-tall box like that renders as a near-circle.
+   ========================================================================== */
+.actions-row {
+  align-items: flex-start;
+}/* --- Confirm popup (e.g. "Are you sure you want to cancel?") --- */
+
+.confirm-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100; /* above the leads modal too, just in case both are open */
+  padding: 24px;
+  animation: leadsModalFadeIn 0.18s ease;
+}
+
+.confirm-modal {
+  width: 100%;
+  max-width: 420px;
+  background: #0c1c30;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+  padding: 26px 26px 22px;
+  animation: leadsModalPop 0.22s ease;
+}
+
+.confirm-modal-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.confirm-modal-message {
+  color: #9fadc0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  margin-bottom: 22px;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.confirm-modal-danger {
+  background: #ef4444 !important;
+  border-color: #ef4444 !important;
+}
+
+.confirm-modal-danger:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-modal-overlay,
+  .confirm-modal {
+    animation: none;
+  }
+}
+
+/* --- "How this works" help guide (HelpGuideModal.jsx) ------------------
+   Small round (?) button next to a page's <h2>, opening an on-theme modal
+   that walks a confused first-time user through every field on the form
+   below it. Reuses .confirm-modal-* as its base (see above), with a few
+   guide-specific additions here. */
+.section-head-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.section-head-heading-row h2 {
+  margin: 0;
+}
+
+.help-guide-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.help-guide-trigger:hover,
+.help-guide-trigger:focus-visible {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #06101a;
+  transform: scale(1.06);
+}
+
+.help-guide-modal {
+  max-width: 480px;
+  position: relative;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.help-guide-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #9fadc0;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.help-guide-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.help-guide-title {
+  padding-right: 30px;
+}
+
+.help-guide-intro {
+  margin-bottom: 20px;
+  text-align: justify;
+}
+
+.help-guide-steps {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.help-guide-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.help-guide-step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--brand, #7c3aed), var(--teal, #22d3ee));
+  color: #06101a;
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-top: 1px;
+}
+
+.help-guide-step-label {
+  color: #fff;
+  font-weight: 700;
+  font-size: 14.5px;
+  margin-bottom: 3px;
+}
+
+.help-guide-step-desc {
+  color: #9fadc0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+.help-guide-actions {
+  justify-content: center;
+}
+
+/* --- "Save in PDF / Save in Excel" format picker (SavedReportsPanel.jsx) ---
+   Replaces the old row of 3 same-style pill buttons (Cancel / Save in
+   Excel / Save in PDF), which wrapped awkwardly on narrower screens, with
+   a top-right close (×) and two full-width option cards. */
+.format-picker-modal {
+  position: relative;
+  max-width: 380px;
+}
+
+.format-picker-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--violet-border);
+  background: var(--violet);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(139, 111, 239, 0.45);
+  transition: background 0.15s, color 0.15s;
+}
+
+.format-picker-close:hover:not(:disabled) {
+  background: var(--brand-dark, #4b2fd1);
+  border-color: var(--brand-dark, #4b2fd1);
+  color: #fff;
+}
+
+.format-picker-close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.format-picker-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.format-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.format-picker-option:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+.format-picker-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.format-picker-icon {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.format-picker-icon-excel {
+  background: linear-gradient(135deg, #1d6f42, #2f9e5c);
+}
+
+.format-picker-icon-pdf {
+  background: linear-gradient(135deg, #c0392b, #e74c3c);
+}
+
+.format-picker-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.format-picker-option-title {
+  color: #fff;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+
+.format-picker-option-sub {
+  color: #9fadc0;
+  font-size: 12.5px;
+}
+
+/* --- Guest login gate (10 free leads reached) — reuses .confirm-modal --- */
+.login-gate-modal {
+  max-width: 440px;
+  text-align: center;
+}
+
+.login-gate-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* "No thanks, stop scraping" — the guest's way out without logging in.
+   Still secondary to the two real CTAs above it, but big/bright enough to
+   actually be noticed and tapped (previously a tiny muted underline that
+   was easy to miss). */
+.login-gate-cancel {
+  display: block;
+  margin: 18px auto 0;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  padding: 10px 20px;
+  /* Was var(--ink) — a near-black tone meant for light backgrounds. This
+     button sits on the modal's dark navy background, so --ink was nearly
+     invisible until :hover switched it to #fff. Using a light, slightly
+     translucent white by default (matching the same tone the rest of this
+     dark modal uses for its body text) makes it readable immediately,
+     with :hover below still brightening to full #fff. */
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.login-gate-cancel:hover,
+.login-gate-cancel:focus-visible {
+  color: #fff;
+  border-color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* ==========================================================================
+   Auth page (Login / Sign Up) — reuses existing tokens (--bg, --card,
+   --line, --teal, --radius, --ink, --muted) so it matches the rest of the
+   site without introducing a new palette. Append to the end of styles.css.
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+  /* Same colour recipe as .faq-glow (radial violet/blue/pink washes over a
+     soft diagonal gradient) so this page feels like part of the site
+     instead of a plain, flat auth screen bolted on separately. */
+  background:
+    radial-gradient(760px 480px at 12% 8%, rgba(109, 74, 255, 0.16), transparent 60%),
+    radial-gradient(680px 460px at 92% 20%, rgba(79, 168, 255, 0.14), transparent 60%),
+    radial-gradient(720px 520px at 50% 100%, rgba(255, 111, 168, 0.16), transparent 60%),
+    linear-gradient(165deg, #f4f2ff 0%, #eef1ff 45%, #fdeef6 100%);
+}
+
+.auth-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 40px 36px;
+  box-shadow: 0 20px 60px rgba(27, 18, 64, 0.08);
+}
+
+.auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  margin-bottom: 28px;
+}
+
+/* "Go back to Dashboard" link — shown at the top of every standalone
+   auth screen (Login/Signup split page, Forgot password) so a visitor
+   who landed here by mistake (or just changed their mind) has an
+   obvious way back to the main site without using the browser's own
+   back button. */
+.auth-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 20px;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.auth-back-link svg {
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.auth-back-link:hover {
+  color: var(--teal);
+}
+
+.auth-back-link:hover svg {
+  transform: translateX(-2px);
+}
+
+.auth-logo .logo-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 24px;
+}
+
+.auth-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.auth-tab.active {
+  /* Same gradient + slow drift animation as .btn-primary/.nav-cta-desktop
+     elsewhere on the site, instead of a flat navy fill, so the active tab
+     reads as the same "brand button" the rest of the app uses. */
+  background-image: linear-gradient(120deg, var(--teal) 0%, var(--blue) 45%, #c24ae0 75%, var(--teal) 100%);
+  background-size: 240% 240%;
+  animation: btn-gradient-flow 7s ease-in-out infinite;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(109, 74, 255, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tab.active {
+    animation: none;
+  }
+}
+
+.auth-title {
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.auth-subtitle {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* .field is shared with SearchForm, where it sits in a horizontal (row)
+   flex layout and "flex: 1 1 200px" sensibly means "at least 200px wide".
+   Here the form is a COLUMN, so that same flex-basis is read as a MINIMUM
+   HEIGHT instead — forcing every field to be ~200px tall and creating the
+   huge empty gaps under each input. Reset it back to a normal block field
+   for just this form. */
+.auth-form .field {
+  flex: none;
+}
+
+.auth-error {
+  font-size: 13px;
+  color: var(--danger);
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.auth-submit {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-top: 22px;
+}
+
+.auth-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* --- Auth password field: show/hide toggle + strength meter ---
+   Reuses .field input's existing look; only adds the eye button and the
+   strength bar underneath, both scoped to .auth-page so nothing else on
+   the site is affected. */
+.password-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrap input {
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.password-toggle:hover {
+  background: var(--violet-light);
+  color: var(--teal);
+}
+
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.password-strength-track {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.password-strength-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.password-strength-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+/* --- Password strength emoji (appended) --- */
+.password-strength-emoji {
+  font-size: 14px;
+  line-height: 1;
+  margin-right: 4px;
+}
+
+/* --- "Forgot password?" link under the login password field --- */
+.auth-forgot-link {
+  align-self: flex-end;
+  margin-top: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--teal);
+  text-decoration: underline;
+}
+
+/* --- Dev-only reset-link note on ForgotPasswordPage (no email service
+   configured yet — see authController.forgotPassword) --- */
+.auth-dev-note {
+  margin-top: 18px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  word-break: break-all;
+}
+
+.auth-dev-note a {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Split-screen Login/Signup (AuthPage.jsx) — brand-gradient left panel +
+   white form panel, in the same violet/teal tokens as the rest of the
+   site (--teal, --brand-dark, --violet-light, --line, --card, --ink,
+   --muted). The old single-column .auth-page/.auth-card rules above are
+   left untouched — ForgotPasswordPage.jsx and ResetPasswordPage.jsx still
+   use those.
+   ========================================================================== */
+
+.auth-split-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(760px 480px at 12% 8%, rgba(109, 74, 255, 0.12), transparent 60%),
+    radial-gradient(680px 460px at 92% 20%, rgba(79, 168, 255, 0.1), transparent 60%),
+    linear-gradient(165deg, #f4f2ff 0%, #eef1ff 45%, #fdeef6 100%);
+}
+
+.auth-split-shell {
+  position: relative;
+  width: 100%;
+  max-width: 940px;
+  /* Sized to always fit within the viewport (minus the page's own 20px
+     padding on each side) instead of a fixed min-height, so neither panel
+     ever needs its own scrollbar — including the taller Sign Up form. */
+  max-height: calc(100vh - 40px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--card);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(27, 18, 64, 0.16);
+}
+
+/* ---------- Left brand panel ---------- */
+.auth-split-left {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 32px 36px;
+  color: #fff;
+  /* Same violet -> magenta brand gradient used for .btn-primary and
+     .auth-tab.active elsewhere on the site (instead of teal -> brand-dark,
+     which read more blue/indigo than the rest of the app). */
+  background: linear-gradient(150deg, var(--teal) 0%, #8a3fd6 55%, #c24ae0 100%);
+}
+
+.auth-split-decor {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.auth-split-blob {
+  position: absolute;
+  border-radius: 62% 38% 45% 55% / 55% 40% 60% 45%;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.auth-split-blob-1 {
+  width: 260px;
+  height: 260px;
+  top: -80px;
+  right: -70px;
+}
+
+.auth-split-blob-2 {
+  width: 200px;
+  height: 200px;
+  bottom: -70px;
+  left: -60px;
+  border-radius: 45% 55% 60% 40% / 45% 60% 40% 55%;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.auth-split-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.auth-split-logo {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.auth-split-logo .logo-mark {
+  width: 28px;
+  height: 28px;
+}
+
+.auth-split-copy {
+  position: relative;
+  z-index: 1;
+  margin-top: 26px;
+}
+
+.auth-split-copy h2 {
+  font-family: 'Sora', sans-serif;
+  font-size: 23px;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+
+.auth-split-copy p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0;
+  max-width: 300px;
+}
+
+.auth-split-illustration {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 210px;
+  margin: auto auto 0;
+  filter: drop-shadow(0 18px 30px rgba(11, 6, 34, 0.25));
+}
+
+/* ---------- Right form panel ---------- */
+.auth-split-right {
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* Content is now sized to always fit — no internal scrollbar needed. */
+  overflow: hidden;
+}
+
+.auth-split-right .auth-title {
+  font-size: 23px;
+  margin-bottom: 4px;
+}
+
+.auth-split-right .auth-subtitle {
+  margin-bottom: 16px;
+}
+
+.auth-split-right .auth-form {
+  gap: 12px;
+}
+
+.auth-split-right .auth-form .field {
+  flex: none;
+}
+
+.auth-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -4px;
+}
+
+.auth-remember {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.auth-remember input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--teal);
+  cursor: pointer;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.auth-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.auth-split-right .auth-switch {
+  margin-top: 14px;
+}
+
+.auth-social-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.auth-social-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.auth-social-btn:hover {
+  border-color: var(--teal-light);
+  box-shadow: 0 6px 16px rgba(109, 74, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 860px) {
+  /* FIX: on desktop/tablet the shell is capped at `max-height: calc(100vh
+     - 40px)` with `overflow: hidden` on both the shell and
+     .auth-split-right, because the two-column layout is designed to fit
+     inside one viewport with no scrollbar. Once the layout collapses to a
+     single visible column here, that same height cap + hidden overflow
+     starts CLIPPING the form instead of just hiding empty space — on a
+     shorter phone screen the Sign Up form (name + email + password +
+     strength meter + divider + social row + switch link) can easily be
+     taller than the viewport, silently cutting off the submit button.
+     Below this breakpoint we drop the height cap entirely and let the
+     page scroll normally like every other page on the site.
+     "align-items: safe center" (not plain "flex-start") is the important
+     bit here: it keeps the card vertically CENTERED whenever it actually
+     fits the viewport (the common case — plain "flex-start" always
+     shoved it to the top even with plenty of room below), and only
+     falls back to top-alignment + scroll for the rare case where the
+     card genuinely is taller than the screen, so the top of the form
+     never gets pushed off-screen. */
+  .auth-split-page {
+    align-items: safe center;
+    padding: 24px 16px;
+    overflow-y: auto;
+  }
+
+  .auth-split-shell {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    max-height: none;
+  }
+
+  .auth-split-left {
+    display: none;
+  }
+
+  .auth-split-right {
+    padding: 32px 24px;
+    overflow: visible;
+  }
+}
+
+/* Extra safety net for short viewports even ABOVE the 860px width
+   breakpoint — e.g. a phone in landscape, or a small laptop window,
+   where the two-column layout is still showing but there isn't 100vh of
+   real height to work with. Same fix: stop hard-clipping, let it scroll,
+   and (as above) prefer "safe center" over plain "flex-start" so the
+   card still centers itself whenever it fits. */
+@media (max-height: 700px) {
+  .auth-split-page {
+    align-items: safe center;
+    padding: 24px 20px;
+    overflow-y: auto;
+  }
+
+  .auth-split-shell {
+    max-height: none;
+  }
+
+  .auth-split-right {
+    overflow: visible;
+  }
+}
+/* ==========================================================================
+   ADD-ON: Guest navbar — Login / Sign Up buttons (replaces the old
+   Home/FAQs/Contact/"Generate leads" guest nav links + single CTA pill).
+   ========================================================================== */
+
+.nav-auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Outline "Log In" button — sits next to the existing gradient
+   .nav-cta-desktop pill (reused here for "Sign Up") so the two read as a
+   clear, stylish pair: one quiet, one bright. */
+.nav-btn-outline {
+  background: transparent;
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  padding: 9px 18px;
+  font-size: 13.5px;
+  border-radius: 999px;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.nav-btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Mobile guest menu: same pair, stacked full-width. */
+.nav-mobile-auth-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 28px 24px;
+}
+
+/* Sized to their own text/padding + centered, instead of stretching
+   edge-to-edge — full-width pills looked oversized/awkward once the
+   surrounding menu card itself became edge-to-edge on phones. */
+.nav-mobile-auth-buttons .btn {
+  width: auto;
+  min-width: 200px;
+  padding-left: 36px;
+  padding-right: 36px;
+}
+
+.nav-mobile-auth-buttons .nav-btn-outline {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ------------------------------------------------------------------
+   Results table hardening (generator page preview + "all leads" modal).
+   Placed last on purpose so nothing earlier can stretch rows: every row
+   sizes to its own content, compact padding, columns are fixed widths.
+   ------------------------------------------------------------------ */
+.gen-card .table-wrapper,
+.leads-modal-scroll .table-wrapper {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+.gen-card .results-table,
+.leads-modal-scroll .results-table {
+  height: auto;
+  table-layout: fixed;
+  width: 100%;
+}
+
+.gen-card .results-table thead tr,
+.gen-card .results-table tbody tr,
+.leads-modal-scroll .results-table thead tr,
+.leads-modal-scroll .results-table tbody tr {
+  height: auto;
+}
+
+.gen-card .results-table th,
+.leads-modal-scroll .results-table th {
+  padding: 12px 16px;
+  height: auto;
+  line-height: 1.2;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.gen-card .results-table td,
+.leads-modal-scroll .results-table td {
+  padding: 10px 16px;
+  height: auto;
+  line-height: 1.35;
+  vertical-align: middle;
+}
+
+/* Column widths when the extra ZIP Code column is shown (5 columns). */
+.results-table.has-zip th:nth-child(1),
+.results-table.has-zip td:nth-child(1) { width: 18%; }
+.results-table.has-zip th:nth-child(2),
+.results-table.has-zip td:nth-child(2) { width: 28%; }
+.results-table.has-zip th:nth-child(3),
+.results-table.has-zip td:nth-child(3) { width: 17%; }
+.results-table.has-zip th:nth-child(4),
+.results-table.has-zip td:nth-child(4) { width: 24%; }
+.results-table.has-zip th:nth-child(5),
+.results-table.has-zip td:nth-child(5) { width: 13%; }
+
+/* ------------------------------------------------------------------
+   Editable search query box (SearchForm.jsx). Same gradient-border look
+   as .query-preview, but the value is now a real textarea.
+   ------------------------------------------------------------------ */
+.query-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.query-preview-editable {
+  align-items: center;
+  flex-wrap: nowrap;
+  cursor: text;
+}
+
+.query-preview-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  resize: vertical;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  font-family: 'Space Mono', monospace;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #ffffff;
+  caret-color: var(--teal-light);
+  word-break: break-word;
+}
+
+.query-preview-input::selection {
+  background: rgba(109, 74, 255, 0.55);
+}
+
+.query-preview-editable:focus-within {
+  box-shadow: 0 6px 24px rgba(109, 74, 255, 0.45);
+}
+
+.query-preview-invalid {
+  background-image: linear-gradient(#0c0a16, #0c0a16), linear-gradient(120deg, #ef4444, #f97316);
+}
+
+.query-reset-btn {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.query-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 640px) {
+  .query-preview-editable {
+    flex-wrap: wrap;
+  }
+  .query-preview-input {
+    flex-basis: 100%;
+  }
+}
+
+/* ------------------------------------------------------------------
+   ZIP token chip + "Edit ZIP codes" popup (ZipEditModal.jsx)
+   ------------------------------------------------------------------ */
+.zip-token-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(94, 224, 188, 0.45);
+  background: rgba(94, 224, 188, 0.1);
+  color: var(--teal-light);
+  font-family: 'Space Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.zip-token-chip:hover:not(:disabled) {
+  background: rgba(94, 224, 188, 0.2);
+}
+
+.zip-token-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.zip-token-chip-edit {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: #ffffff;
+  opacity: 0.85;
+}
+
+.zip-edit-modal {
+  max-width: 460px;
+}
+
+.zip-edit-sub {
+  margin-bottom: 14px;
+}
+
+.zip-edit-list {
+  max-height: min(46vh, 340px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 4px 2px 0;
+  margin-bottom: 12px;
+}
+
+.zip-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zip-edit-num {
+  flex: 0 0 26px;
+  text-align: right;
+  font-size: 12px;
+  color: #8b96a8;
+}
+
+.zip-edit-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-family: 'Space Mono', monospace;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.zip-edit-input:focus {
+  border-color: var(--teal-light);
+  box-shadow: 0 0 0 3px rgba(94, 224, 188, 0.18);
+}
+
+.zip-edit-remove {
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zip-edit-remove:hover {
+  background: rgba(239, 68, 68, 0.22);
+}
+
+.zip-edit-empty {
+  padding: 14px;
+  text-align: center;
+  color: #8b96a8;
+  font-size: 13px;
+}
+
+.zip-edit-add {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zip-edit-error,
+.zip-edit-note {
+  margin: 0 0 12px;
+}
+
+.zip-edit-modal .field-hint {
+  color: #9fadc0;
+}
+
+.zip-edit-modal .field-hint-warn {
+  color: #fca5a5;
+}
+
+/* Search query box: read-only parts, click a part to add/remove quotes. */
+.query-parts {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.query-part {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  word-break: break-word;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.query-part:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.query-part-quoted {
+  border: 1px solid rgba(94, 224, 188, 0.7);
+  background: rgba(94, 224, 188, 0.14);
+  color: var(--teal-light);
+}
+
+.query-part:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
