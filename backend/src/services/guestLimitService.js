@@ -1,16 +1,27 @@
 import prisma from '../prismaClient.js';
 
-// Lifetime free allowance for a logged-out visitor: 3 Shopify leads.
+// Lifetime free allowance for a logged-out visitor: 3 leads, ONE TIME.
 // Once a guest has used all 3, getEffectiveLimit() below throws
-// LoginRequiredError and the frontend (LeadsPage.jsx) opens the "Contact
-// sales team" form instead of letting them generate more leads.
-// Change this single constant to change the free allowance.
+// LoginRequiredError (and the free preview returns PREVIEW_RATE_LIMITED) and
+// the frontend opens the "Contact sales team" form instead of letting them
+// generate more leads. Change this single constant to change the allowance.
 export const GUEST_FREE_LEAD_LIMIT = 3;
 
+// How the allowance is remembered
+// -------------------------------
+// The visitor is tracked by up to three identities ("keys"), all stored as
+// rows of the existing guest_usage table (no migration needed):
+//   <guest cookie id>     the browser's guest_id cookie
+//   dev:<device id>       random id the frontend keeps in localStorage
+//   ip:<ip address>       the visitor's IP (IPv6 reduced to its /64 network)
+// A visitor has used N free leads if ANY of their keys says N (we take the
+// highest). Every accepted lead raises ALL their keys together, so refreshing,
+// clearing cookies, or opening a private window on the same network cannot
+// start a fresh allowance. See middleware/guestIdentity.js for how keys are built.
+
 // Thrown by getEffectiveLimit() when a guest has no allowance left. The
-// controller (scrapeController.startScrape, next task) is expected to catch
-// this and translate it into the stable `LOGIN_REQUIRED` HTTP response
-// documented in the PDF (section 21).
+// controller (scrapeController.startScrape) catches this and translates it
+// into the stable `LOGIN_REQUIRED` HTTP response.
 export class LoginRequiredError extends Error {
   constructor(usage) {
     super("You've used your free leads. Please contact our sales team for more.");
@@ -22,106 +33,144 @@ export class LoginRequiredError extends Error {
   }
 }
 
-// Fetches (or lazily creates) the guest_usage row for this guestId. Every
-// other function below goes through this so there's exactly one place that
-// creates the row.
-async function getOrCreateUsage(guestId) {
-  return prisma.guestUsage.upsert({
-    where: { guestId },
-    update: {},
-    create: { guestId, leadsUsed: 0 },
-  });
+// De-duplicated list of every key to check/update for this visitor.
+function allKeys(guestId, keys) {
+  const set = new Set([guestId, ...(Array.isArray(keys) ? keys : [])].filter(Boolean));
+  return [...set];
 }
 
-// Read-only snapshot of a guest's usage — used by GET /api/guest/usage and
-// by the progress endpoint (next task). Never mutates anything.
-export async function getGuestUsage(guestId) {
-  const usage = await getOrCreateUsage(guestId);
-  const remaining = Math.max(GUEST_FREE_LEAD_LIMIT - usage.leadsUsed, 0);
+// Highest leadsUsed across all of the visitor's keys (0 if none have a row yet).
+async function readUsed(keys) {
+  const rows = await prisma.guestUsage.findMany({
+    where: { guestId: { in: keys } },
+    select: { guestId: true, leadsUsed: true },
+  });
+  const used = rows.reduce((max, r) => Math.max(max, r.leadsUsed), 0);
+  return { used, rows };
+}
+
+// Once someone is out of free leads, make sure EVERY identity they currently
+// have is marked as used too — so if their IP later changes (mobile data, VPN)
+// or they clear cookies, the remaining identity still blocks them.
+// Best-effort: never allowed to break a request.
+async function markAllUsed(keys, used) {
+  try {
+    await Promise.all(
+      keys.map((k) =>
+        prisma.guestUsage.upsert({
+          where: { guestId: k },
+          update: { leadsUsed: used },
+          create: { guestId: k, leadsUsed: used },
+        })
+      )
+    );
+  } catch {
+    // non-critical
+  }
+}
+
+// Read-only snapshot of a guest's usage — used by GET /api/guest/usage, by
+// the progress endpoint, and by the free-preview gate. Only writes (via
+// markAllUsed) to spread an already-exhausted allowance to new identities.
+export async function getGuestUsage(guestId, keys) {
+  const ids = allKeys(guestId, keys);
+  const { used, rows } = await readUsed(ids);
+  const remaining = Math.max(GUEST_FREE_LEAD_LIMIT - used, 0);
+
+  if (remaining <= 0 && rows.length < ids.length) {
+    // New cookie / device / IP for someone who already used their leads.
+    await markAllUsed(ids, used);
+  }
+
   return {
     limit: GUEST_FREE_LEAD_LIMIT,
-    used: usage.leadsUsed,
+    used,
     remaining,
     requiresLogin: remaining <= 0,
   };
 }
 
-// Core rule from the PDF (section 7):
+// Core rule:
 //   if authenticatedUser: return requestedLimit
-//   else: remaining = 10 - leadsUsed; throw LOGIN_REQUIRED if remaining <= 0;
+//   else: remaining = LIMIT - (highest usage across the visitor's keys);
+//         throw LOGIN_REQUIRED if remaining <= 0;
 //         return min(requestedLimit, remaining)
 //
 // `user` should be req.user as attached by middleware/auth.js (undefined for
 // guests). `requestedLimit` is whatever the client asked for (already
 // clamped/defaulted by the caller) — a guest can never raise their own
-// ceiling by sending a bigger number, per PDF section 23 ("Never accept
-// effectiveLimit from an unauthenticated client without clamping it").
-export async function getEffectiveLimit(user, guestId, requestedLimit) {
+// ceiling by sending a bigger number.
+export async function getEffectiveLimit(user, guestId, requestedLimit, keys) {
   if (user) {
     return requestedLimit;
   }
 
-  const usage = await getOrCreateUsage(guestId);
-  const remaining = GUEST_FREE_LEAD_LIMIT - usage.leadsUsed;
+  const usage = await getGuestUsage(guestId, keys);
 
-  if (remaining <= 0) {
-    throw new LoginRequiredError(usage);
+  if (usage.remaining <= 0) {
+    throw new LoginRequiredError({ leadsUsed: usage.used });
   }
 
   const safeRequested =
-    Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : remaining;
+    Number.isFinite(requestedLimit) && requestedLimit > 0 ? requestedLimit : usage.remaining;
 
-  return Math.min(safeRequested, remaining);
+  return Math.min(safeRequested, usage.remaining);
 }
 
-// Atomically records that ONE more unique verified Shopify store was just
-// accepted for this guest. Must be called exactly once per unique lead,
-// from the same place that increments job.successfulCount for a guest job
-// (scrapeOrchestrator.js / jobManager.js — next task), never from the
-// frontend.
+// Records that ONE more unique lead was just accepted for this visitor. Must
+// be called exactly once per unique lead, from the scraping loop
+// (scrapeOrchestrator.js), never from the frontend.
 //
-// Race-safety (PDF section 10): this uses a single conditional UPDATE
-// ("only increment if leadsUsed < limit") instead of a
-// read-then-write pair, so concurrent store-scraping workers (p-limit)
-// can never both read leadsUsed=9 and both push it to 11. Postgres
-// evaluates the WHERE clause and the SET atomically per row, so only as
-// many concurrent callers as there is remaining room will ever see
-// accepted: true.
+// Race-safety: the check-then-increment runs inside a transaction that first
+// takes a Postgres advisory lock per key (in sorted order, so two requests
+// can't deadlock). Concurrent store-scraping workers (p-limit) therefore
+// queue up here, and only as many as there is real room left will ever get
+// accepted: true — a visitor can never end up with a 4th counted lead.
+//
+// Every key of the visitor is set to the SAME new total, so identities stay
+// in sync: the new total is always (highest existing usage + 1).
 //
 // Returns { accepted, leadsUsed, remaining, limitReached }.
-//   accepted=false means the slot was already full (caller must treat this
-//   exactly like a duplicate/rejected candidate — do NOT persist the lead).
-export async function incrementGuestUsage(guestId) {
-  const result = await prisma.$queryRaw`
-    UPDATE "guest_usage"
-    SET "leadsUsed" = "leadsUsed" + 1, "updatedAt" = NOW()
-    WHERE "guestId" = ${guestId} AND "leadsUsed" < ${GUEST_FREE_LEAD_LIMIT}
-    RETURNING "leadsUsed"
-  `;
+//   accepted=false means the allowance was already full (caller must treat
+//   this exactly like a rejected candidate — do NOT persist/show the lead).
+export async function incrementGuestUsage(guestId, keys) {
+  const ids = allKeys(guestId, keys).sort();
 
-  if (result.length === 0) {
-    // Either the guest was already at the limit, or (first-ever call for
-    // this guestId) the row doesn't exist yet — attachGuestIdentity +
-    // getEffectiveLimit should always have created it first via
-    // getOrCreateUsage, but guard here anyway rather than throwing.
-    const usage = await getOrCreateUsage(guestId);
-    const remaining = Math.max(GUEST_FREE_LEAD_LIMIT - usage.leadsUsed, 0);
-    return {
-      accepted: false,
-      leadsUsed: usage.leadsUsed,
-      remaining,
-      limitReached: remaining <= 0,
-    };
-  }
+  return prisma.$transaction(async (tx) => {
+    for (const k of ids) {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${k}::text))`;
+    }
 
-  const leadsUsed = result[0].leadsUsed;
-  const remaining = Math.max(GUEST_FREE_LEAD_LIMIT - leadsUsed, 0);
-  return {
-    accepted: true,
-    leadsUsed,
-    remaining,
-    limitReached: remaining <= 0,
-  };
+    const rows = await tx.guestUsage.findMany({
+      where: { guestId: { in: ids } },
+      select: { leadsUsed: true },
+    });
+    const used = rows.reduce((max, r) => Math.max(max, r.leadsUsed), 0);
+
+    if (used >= GUEST_FREE_LEAD_LIMIT) {
+      // Already full — make sure every identity knows it.
+      for (const k of ids) {
+        await tx.guestUsage.upsert({
+          where: { guestId: k },
+          update: { leadsUsed: used },
+          create: { guestId: k, leadsUsed: used },
+        });
+      }
+      return { accepted: false, leadsUsed: used, remaining: 0, limitReached: true };
+    }
+
+    const next = used + 1;
+    for (const k of ids) {
+      await tx.guestUsage.upsert({
+        where: { guestId: k },
+        update: { leadsUsed: next },
+        create: { guestId: k, leadsUsed: next },
+      });
+    }
+
+    const remaining = Math.max(GUEST_FREE_LEAD_LIMIT - next, 0);
+    return { accepted: true, leadsUsed: next, remaining, limitReached: remaining <= 0 };
+  });
 }
 
 export default {

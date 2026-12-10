@@ -324,6 +324,7 @@ export function createJob({
   userEmail,
   userName,
   guestId,
+  guestKeys,
   effectiveLimit,
   guestPreview,
   guestIp,
@@ -373,6 +374,9 @@ export function createJob({
     // logged-in user's job — the scraping loop in scrapeOrchestrator.js
     // only applies the counting/stop logic when guestId is set.
     guestId: guestId || null,
+    // Every identity (cookie / device / IP) the free-leads allowance is
+    // tracked against — see middleware/guestIdentity.js.
+    guestKeys: Array.isArray(guestKeys) ? guestKeys : [],
     effectiveLimit: typeof effectiveLimit === 'number' ? effectiveLimit : null,
     // Flipped to true the moment a guest job hits its effectiveLimit —
     // scrapeOrchestrator.js checks this (alongside the existing

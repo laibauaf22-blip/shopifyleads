@@ -11,8 +11,6 @@ import HowItWorks from '../components/HowItWorks.jsx';
 import StatsBar from '../components/StatsBar.jsx';
 import SeoContent from '../components/SeoContent.jsx';
 import Faq from '../components/Faq.jsx';
-import AskAi from '../components/AskAi.jsx';
-import Contact from '../components/Contact.jsx';
 import CtaBanner from '../components/CtaBanner.jsx';
 import SampleLeadsOffer from '../components/SampleLeadsOffer.jsx';
 import Footer from '../components/Footer.jsx';
@@ -96,9 +94,7 @@ export default function LandingPage() {
       <HowItWorks />
       <StatsBar />
       <SeoContent />
-      <AskAi />
       <Faq />
-      <Contact />
       <CtaBanner />
       <Footer />
     </motion.div>

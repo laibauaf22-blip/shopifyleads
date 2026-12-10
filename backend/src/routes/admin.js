@@ -29,6 +29,11 @@ import {
   exportPerformance,
 } from '../controllers/performanceController.js';
 import { listGuestPreviews } from '../controllers/guestPreviewAdminController.js';
+import {
+  getTrafficOverview,
+  listTrafficSessions,
+  getTrafficSession,
+} from '../controllers/trafficAdminController.js';
 import { requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
@@ -49,6 +54,12 @@ router.get('/visits', getVisits);
 
 // Free-preview searches by logged-out visitors (industry pages) + the leads they saw.
 router.get('/guest-previews', listGuestPreviews);
+
+// Traffic analytics for the admin /admin/traffic page: overview cards/charts,
+// the visits (sessions) list, and one visit's full detail.
+router.get('/traffic/overview', getTrafficOverview);
+router.get('/traffic/sessions', listTrafficSessions);
+router.get('/traffic/sessions/:id', getTrafficSession);
 
 // Per-user drill-down — "Leads by User" rows on the dashboard link here
 // (see frontend UsersComparisonBarChart.jsx) to show one user's full

@@ -6,3 +6,5 @@ backend/data/
 cloudflared-windows-amd64.exe
 
 cloudflared-windows-amd64.exe
+
+backend/data/

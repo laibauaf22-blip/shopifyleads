@@ -1,33 +1,39 @@
-import React, { useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useEffect, useRef } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import LandingPage from './pages/LandingPage.jsx';
-import LeadsPage from './pages/LeadsPage.jsx';
-import CustomQueryPage from './pages/CustomQueryPage.jsx';
-import IndustryPage from './pages/IndustryPage.jsx';
-import BlogPage from './pages/BlogPage.jsx';
-import BlogPostPage from './pages/BlogPostPage.jsx';
-import CompareHubPage from './pages/CompareHubPage.jsx';
-import ComparePage from './pages/ComparePage.jsx';
 import { INDUSTRIES } from './data/industries.js';
-import AuthPage from './pages/AuthPage.jsx';
-import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
-import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
-import ProgressReportPage from './pages/ProgressReportPage.jsx';
-import SearchHistoryPage from './pages/SearchHistoryPage.jsx';
-import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
-import AdminHubPage from './pages/AdminHubPage.jsx';
-import AdminAnalyticsPage from './pages/AdminAnalyticsPage.jsx';
-import AdminUserDetailPage from './pages/AdminUserDetailPage.jsx';
-import AdminPerformancePage from './pages/AdminPerformancePage.jsx';
-import AdminGuestLeadsPage from './pages/AdminGuestLeadsPage.jsx';
-import AdminTrafficPage from './pages/AdminTrafficPage.jsx';
-import AdminMemberPerformancePage from './pages/AdminMemberPerformancePage.jsx';
 import { TransitionFlashProvider } from './utils/transitionFlash.jsx';
 import { getCurrentUser } from './api.js';
 import { getToken, updateStoredUser, useAuthUser } from './utils/auth.js';
 import { startActivityTracking } from './utils/activityTracker.js';
 import { startTrafficTracking, trackPageView } from './utils/trafficTracker.js';
+
+// Every page except the homepage is loaded on demand, so a first-time visitor
+// downloads only the code for the page they open.
+const LeadsPage = lazy(() => import('./pages/LeadsPage.jsx'));
+const CustomQueryPage = lazy(() => import('./pages/CustomQueryPage.jsx'));
+const IndustryPage = lazy(() => import('./pages/IndustryPage.jsx'));
+const BlogPage = lazy(() => import('./pages/BlogPage.jsx'));
+const BlogPostPage = lazy(() => import('./pages/BlogPostPage.jsx'));
+const CompareHubPage = lazy(() => import('./pages/CompareHubPage.jsx'));
+const ComparePage = lazy(() => import('./pages/ComparePage.jsx'));
+const AnswersHubPage = lazy(() => import('./pages/AnswersHubPage.jsx'));
+const AnswerPage = lazy(() => import('./pages/AnswerPage.jsx'));
+const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
+const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage.jsx'));
+const ProgressReportPage = lazy(() => import('./pages/ProgressReportPage.jsx'));
+const SearchHistoryPage = lazy(() => import('./pages/SearchHistoryPage.jsx'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage.jsx'));
+const AdminHubPage = lazy(() => import('./pages/AdminHubPage.jsx'));
+const AdminAnalyticsPage = lazy(() => import('./pages/AdminAnalyticsPage.jsx'));
+const AdminUserDetailPage = lazy(() => import('./pages/AdminUserDetailPage.jsx'));
+const AdminPerformancePage = lazy(() => import('./pages/AdminPerformancePage.jsx'));
+const AdminGuestLeadsPage = lazy(() => import('./pages/AdminGuestLeadsPage.jsx'));
+const AdminTrafficPage = lazy(() => import('./pages/AdminTrafficPage.jsx'));
+const AdminMemberPerformancePage = lazy(() => import('./pages/AdminMemberPerformancePage.jsx'));
 
 // Home <-> Generate leads is an SPA route swap, not a real page load, so
 // the browser keeps whatever scrollY the previous page was at — the new
@@ -43,17 +49,49 @@ function ScrollToTop() {
   useEffect(() => {
     if (location.pathname !== prevPathname.current) {
       prevPathname.current = location.pathname;
-      if (!location.hash) {
-        window.scrollTo(0, 0);
-      }
+      // The scroll reset itself now happens in <AnimatePresence onExitComplete>
+      // below (instant jump after the old page has faded out). Doing it here
+      // made the old page visibly scroll from the bottom up to the top,
+      // because styles.css sets `html { scroll-behavior: smooth }`.
     }
   }, [location.pathname, location.hash]);
 
   return null;
 }
 
+// After the homepage has loaded and the browser is idle, quietly download the
+// public pages' code so clicking a link opens instantly (no blank flash).
+const PREFETCH = [
+  () => import('./pages/IndustryPage.jsx'),
+  () => import('./pages/CustomQueryPage.jsx'),
+  () => import('./pages/LeadsPage.jsx'),
+  () => import('./pages/BlogPage.jsx'),
+  () => import('./pages/BlogPostPage.jsx'),
+  () => import('./pages/ComparePage.jsx'),
+  () => import('./pages/CompareHubPage.jsx'),
+  () => import('./pages/AnswersHubPage.jsx'),
+  () => import('./pages/AnswerPage.jsx'),
+  () => import('./pages/AuthPage.jsx'),
+];
+
 export default function App() {
   const location = useLocation();
+
+  useEffect(() => {
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return undefined;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2500));
+    const cancel = window.cancelIdleCallback || clearTimeout;
+    let i = 0;
+    let handle;
+    const next = () => {
+      if (i >= PREFETCH.length) return;
+      PREFETCH[i++]().catch(() => {});
+      handle = idle(next);
+    };
+    handle = idle(next, { timeout: 4000 });
+    return () => cancel(handle);
+  }, []);
 
   // Traffic tracking (admin /admin/traffic page): records every page load AND
   // every SPA route change (this app never does a real full-page reload between
@@ -99,7 +137,18 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <TransitionFlashProvider>
         <ScrollToTop />
-        <AnimatePresence mode="wait">
+        <Suspense fallback={<div aria-hidden="true" style={{ minHeight: '100vh' }} />}>
+        <AnimatePresence
+          mode="wait"
+          onExitComplete={() => {
+            // New page is about to mount: jump straight to the top (instant,
+            // not smooth) so it opens at the start. Pages reached through a
+            // "#section" link scroll to that section themselves.
+            if (!window.location.hash) {
+              window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            }
+          }}
+        >
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<LandingPage />} />
             <Route path="/generate" element={<LeadsPage />} />
@@ -119,6 +168,11 @@ export default function App() {
             {/* Comparison pages: /compare + /compare/<slug> (data/comparisons.js) */}
             <Route path="/compare" element={<CompareHubPage />} />
             <Route path="/compare/:slug" element={<ComparePage />} />
+            {/* Answers: /answers + /answers/<slug> (data/answers.js) */}
+            <Route path="/answers" element={<AnswersHubPage />} />
+            <Route path="/answers/:slug" element={<AnswerPage />} />
+            {/* Contact us: standalone page, linked from the footer */}
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/progress-report" element={<ProgressReportPage />} />
             <Route path="/search-history" element={<SearchHistoryPage />} />
             <Route path="/admin" element={<AdminHubPage />} />
@@ -134,6 +188,7 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Routes>
         </AnimatePresence>
+        </Suspense>
       </TransitionFlashProvider>
     </MotionConfig>
   );

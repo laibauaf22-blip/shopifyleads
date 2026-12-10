@@ -32,6 +32,11 @@ const frontendDistPath = path.join(__dirname, '../../frontend/dist');
 
 const app = express();
 
+// Behind Heroku/Vercel's proxy, req.ip would otherwise be the PROXY's address
+// for every visitor. The free-leads limit counts by IP, so trust the
+// X-Forwarded-For header added by the platform (see config.trustProxy).
+app.set('trust proxy', config.trustProxy);
+
 process.on('unhandledRejection', (reason) => {
   logger.error('Unhandled promise rejection (server kept running):', reason);
 });
@@ -118,7 +123,30 @@ app.get('/compare', (req, res, next) => {
   });
 });
 
-app.use(express.static(frontendDistPath, { extensions: ['html'], redirect: false }));
+// And /answers (dist/answers/index.html + dist/answers/<slug>.html).
+app.get('/answers', (req, res, next) => {
+  res.sendFile(path.join(frontendDistPath, 'answers', 'index.html'), (err) => {
+    if (err) next();
+  });
+});
+
+app.use(
+  express.static(frontendDistPath, {
+    extensions: ['html'],
+    redirect: false,
+    // /assets/* files have a content hash in their name, so they can be cached
+    // for a year. HTML must always be revalidated so a new deploy shows at once.
+    setHeaders(res, filePath) {
+      if (/[\\/]assets[\\/]/.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/\.html$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (/\.(png|jpg|jpeg|svg|ico|webp)$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+      }
+    },
+  })
+);
 
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/ucp')) return next();

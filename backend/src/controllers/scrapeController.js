@@ -173,6 +173,17 @@ export async function startScrape(req, res) {
       // SERVER so a modified client can't unlock more: no Town, no ZIP
       // batch, no hand-edited raw query, a small search-page cap, and no
       // export (see exportResults / exportToGoogleSheet).
+      // Free leads are one-time per visitor (cookie / device / IP). If this
+      // visitor already used them — even before a page refresh — send them
+      // straight to the "contact sales" popup instead of another search.
+      const freeUsage = await guestLimitService.getGuestUsage(req.guestId, req.guestKeys);
+      if (freeUsage.remaining <= 0) {
+        return res.status(429).json({
+          code: 'PREVIEW_RATE_LIMITED',
+          error: "You've used your free leads. Please contact our sales team for more.",
+        });
+      }
+
       const rate = guestPreviewService.checkAndRecordPreviewSearch(req.guestId, req.ip);
       if (!rate.ok) {
         return res.status(429).json({
@@ -182,7 +193,7 @@ export async function startScrape(req, res) {
         });
       }
       guestPreview = true;
-      effectiveLimit = guestPreviewService.GUEST_PREVIEW_LEADS;
+      effectiveLimit = Math.min(guestPreviewService.GUEST_PREVIEW_LEADS, freeUsage.remaining);
       cleanZipCode = '';
       cleanZipCodes = [];
       cleanRawQuery = '';
@@ -192,7 +203,8 @@ export async function startScrape(req, res) {
         effectiveLimit = await guestLimitService.getEffectiveLimit(
           req.user,
           req.guestId,
-          requestedMaxLeads
+          requestedMaxLeads,
+          req.guestKeys
         );
       } catch (err) {
         if (err instanceof guestLimitService.LoginRequiredError) {
@@ -260,6 +272,7 @@ export async function startScrape(req, res) {
       userEmail: req.user?.email || null,
       userName: req.user?.name || null,
       guestId: req.user ? null : req.guestId,
+      guestKeys: req.user ? [] : req.guestKeys,
       effectiveLimit,
       guestPreview,
       guestIp: guestPreview ? req.ip : null,
@@ -333,7 +346,7 @@ export async function getProgress(req, res) {
     };
   } else if (job.guestId) {
     try {
-      const usage = await guestLimitService.getGuestUsage(job.guestId);
+      const usage = await guestLimitService.getGuestUsage(job.guestId, job.guestKeys);
       guestFields = {
         guest: true,
         guestLeadsUsed: usage.used,
@@ -614,7 +627,7 @@ export async function getGuestUsageInfo(req, res) {
   if (req.user) {
     return res.json({ guest: false, limit: null, used: null, remaining: null, requiresLogin: false });
   }
-  const usage = await guestLimitService.getGuestUsage(req.guestId);
+  const usage = await guestLimitService.getGuestUsage(req.guestId, req.guestKeys);
   return res.json({ guest: true, ...usage });
 }
 

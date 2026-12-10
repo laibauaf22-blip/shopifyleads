@@ -71,6 +71,10 @@ const { AI_FACTS, softwareJsonLd } = await import(
   pathToFileURL(path.join(root, 'src/data/aiFacts.js')).href
 );
 
+const { ANSWERS, ANSWERS_META, ANSWERS_UPDATED } = await import(
+  pathToFileURL(path.join(root, 'src/data/answers.js')).href
+);
+
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const BRAND = 'Scrappx';
 
@@ -237,6 +241,8 @@ ${homeSections}
 <ul>${INDUSTRIES.map((i) => `<li><a href="/${i.slug}">${esc(i.name)} leads</a></li>`).join('')}</ul>
 <h2>Scrappx compared with other lead tools</h2>
 <ul>${COMPETITORS.map((c) => `<li><a href="/compare/${c.slug}">Scrappx vs ${esc(c.short)}</a></li>`).join('')}<li><a href="/compare">Compare all lead generation tools</a></li></ul>
+<h2>Questions people ask about Scrappx</h2>
+<ul>${ANSWERS.map((a) => `<li><a href="/answers/${a.slug}">${esc(a.question)}</a></li>`).join('')}<li><a href="/answers">All Scrappx answers</a></li></ul>
 <h2>Frequently asked questions</h2>
 ${HOME_FAQS.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p>`).join('\n')}
 </main>`;
@@ -530,6 +536,100 @@ for (const c of COMPETITORS) {
   );
 }
 
+// --- answers pages: dist/answers/index.html + dist/answers/<slug>.html ---
+const answerLinks = (exceptSlug) =>
+  ANSWERS.filter((a) => a.slug !== exceptSlug)
+    .map((a) => `<li><a href="/answers/${a.slug}">${esc(a.question)}</a></li>`)
+    .join('');
+
+function answerBody(a) {
+  return `<main style="${WRAP_STYLE}">
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/answers">Answers</a> / <span>${esc(a.short)}</span></nav>
+<h1>${esc(a.question)}</h1>
+<p>${esc(a.answer)}</p>
+${a.sections.map((s) => `<h2>${esc(s.h)}</h2>\n${s.p.map((t) => `<p>${esc(t)}</p>`).join('\n')}`).join('\n')}
+<h2>Related pages</h2>
+<ul>${a.links.map((l) => `<li><a href="${l.to}">${esc(l.label)}</a></li>`).join('')}</ul>
+<h2>Frequently asked questions</h2>
+${a.faqs.map((f) => `<h3>${esc(f.q)}</h3>\n<p>${esc(f.a)}</p>`).join('\n')}
+<h2>More answers</h2>
+<ul>${answerLinks(a.slug)}</ul>
+</main>`;
+}
+
+function answerJsonLd(a, url) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: a.metaTitle, description: a.metaDesc, dateModified: ANSWERS_UPDATED, isPartOf: { '@type': 'WebSite', url: SITE } },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Answers', item: `${SITE}/answers` },
+          { '@type': 'ListItem', position: 3, name: a.short, item: url },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [{ q: a.question, a: a.answer }, ...a.faqs].map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
+fs.mkdirSync(path.join(dist, 'answers'), { recursive: true });
+
+const answersHubUrl = SITE ? `${SITE}/answers` : '';
+fs.writeFileSync(
+  path.join(dist, 'answers', 'index.html'),
+  inject(template, {
+    title: ANSWERS_META.title,
+    desc: ANSWERS_META.description,
+    url: answersHubUrl,
+    jsonLd: SITE
+      ? {
+          '@context': 'https://schema.org',
+          '@graph': [
+            { '@type': 'CollectionPage', '@id': `${answersHubUrl}#page`, url: answersHubUrl, name: ANSWERS_META.heading, description: ANSWERS_META.description, isPartOf: { '@type': 'WebSite', url: SITE } },
+            { '@type': 'ItemList', itemListElement: ANSWERS.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/answers/${a.slug}`, name: a.question })) },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE}/` },
+                { '@type': 'ListItem', position: 2, name: 'Answers', item: answersHubUrl },
+              ],
+            },
+          ],
+        }
+      : null,
+    body: `<main style="${WRAP_STYLE}">
+<nav aria-label="Breadcrumb"><a href="/">Home</a> / <span>Answers</span></nav>
+<h1>Scrappx answers</h1>
+<p>${esc(ANSWERS_META.intro)}</p>
+${ANSWERS.map((a) => `<article>\n<h2><a href="/answers/${a.slug}">${esc(a.question)}</a></h2>\n<p>${esc(a.answer)}</p>\n</article>`).join('\n')}
+</main>`,
+  })
+);
+
+for (const a of ANSWERS) {
+  const url = SITE ? `${SITE}/answers/${a.slug}` : '';
+  fs.writeFileSync(
+    path.join(dist, 'answers', `${a.slug}.html`),
+    inject(template, {
+      title: a.metaTitle,
+      desc: a.metaDesc,
+      url,
+      jsonLd: SITE ? answerJsonLd(a, url) : null,
+      body: answerBody(a),
+    })
+  );
+}
+
 // --- sitemap.xml + robots.txt with the real domain ---
 if (SITE) {
   const urls = [
@@ -539,6 +639,8 @@ if (SITE) {
     ...BLOG_POSTS.map((p) => `${SITE}/blog/${p.slug}`),
     `${SITE}/compare`,
     ...COMPETITORS.map((c) => `${SITE}/compare/${c.slug}`),
+    `${SITE}/answers`,
+    ...ANSWERS.map((a) => `${SITE}/answers/${a.slug}`),
   ];
   const today = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(
@@ -573,6 +675,10 @@ if (SITE) {
     `- [All comparisons](${SITE}/compare)`,
     ...COMPETITORS.map((c) => `- [Scrappx vs ${c.short}](${SITE}/compare/${c.slug}): ${c.tagline}`),
     '',
+    '## Answers to common questions',
+    `- [All answers](${SITE}/answers)`,
+    ...ANSWERS.map((a) => `- [${a.question}](${SITE}/answers/${a.slug}): ${a.answer}`),
+    '',
     '## Guides',
     `- [Blog](${SITE}/blog)`,
     ...BLOG_POSTS.map((p) => `- [${p.title}](${SITE}/blog/${p.slug}): ${p.excerpt}`),
@@ -585,4 +691,4 @@ if (SITE) {
   fs.writeFileSync(path.join(dist, 'llms.txt'), llms);
 }
 
-console.log(`[prerender] done: ${INDUSTRIES.length} industry pages + ${BLOG_POSTS.length} blog posts + ${COMPETITORS.length + 1} compare pages + homepage${SITE ? ` for ${SITE}` : ' (no site URL)'}`);
+console.log(`[prerender] done: ${INDUSTRIES.length} industry pages + ${BLOG_POSTS.length} blog posts + ${COMPETITORS.length + 1} compare pages + ${ANSWERS.length + 1} answers pages + homepage${SITE ? ` for ${SITE}` : ' (no site URL)'}`);

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { sendSalesInquiry } from '../api.js';
+import { SAMPLE_LEAD_EXAMPLES } from '../data/sampleLeadExamples.js';
 import './sample-offer.css';
 
 // Edit these.
@@ -7,12 +8,20 @@ const REPLY_TIME = 'within 1 business day';
 const DEMO_URL = ''; // paste your Calendly / Google booking link here
 const REVIEWS = []; // real customer reviews only: { quote: '', name: '' }
 
+// Shown on pages with no specific industry (homepage, compare pages), or for
+// an industry with no real examples in data/sampleLeadExamples.js.
+const GENERIC_EXAMPLES = [['Bright Smile Dental', 'Website'], ['City Plumbing Co.', 'Website'], ['Green Leaf Cafe', 'Website']];
+
 export default function SampleLeadsOffer({ industry = '' }) {
   const [mode, setMode] = useState('sample');
   const [form, setForm] = useState({ email: '', leadsWanted: industry, city: '', website: '' });
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const demo = mode === 'demo';
+  // Famous real businesses of THIS industry (data/sampleLeadExamples.js).
+  const realExamples = SAMPLE_LEAD_EXAMPLES[industry];
+  const hasRealExamples = Array.isArray(realExamples) && realExamples.length >= 2;
+  const examples = hasRealExamples ? realExamples : GENERIC_EXAMPLES;
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const choose = (next) => { setMode(next); setStatus('idle'); setError(''); };
 
@@ -42,16 +51,15 @@ export default function SampleLeadsOffer({ industry = '' }) {
           <h2>Get 20 free sample leads</h2>
           <p>Tell us your industry and city. We will email your sample {REPLY_TIME}.</p>
           <div className="sample-sheet">
-            <div className="sample-file"><span>What each lead includes</span><em>Example</em></div>
-            {['Bright Smile Dental', 'City Plumbing Co.', 'Green Leaf Cafe'].map((name) => (
+            <div className="sample-file"><span>{hasRealExamples ? `Famous ${industry.toLowerCase()} you can find` : 'What each lead includes'}</span><em>Example</em></div>
+            {examples.map(([name, type]) => (
               <div className="sample-lead" key={name}>
-                <i aria-hidden="true">{name[0]}</i>
-                <div><strong>{name}</strong><span>Website</span></div>
+                <i aria-hidden="true">{(name.match(/[A-Za-z]/) || [name[0]])[0].toUpperCase()}</i>
+                <div><strong>{name}</strong><span>{type}</span></div>
                 <b>Phone</b><b>Email</b>
               </div>
             ))}
           </div>
-          <small>Names are made up. Phone and email appear when publicly listed.</small>
           <div className="sample-plans">
             <div><h4>Free</h4><p>20 sample leads by email and a 3-lead preview on industry pages</p></div>
             <div><h4>Paid</h4><p>Full Excel export on activated accounts. Ask us for pricing</p></div>

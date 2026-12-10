@@ -35,6 +35,16 @@ const MenuIcon = {
   ),
 };
 
+// Center navigation links (Confluence-style navbar). `section` links scroll to
+// a section on the landing page; `to` links open a normal route.
+const NAV_LINKS = [
+  { label: 'Industries', section: 'industries' },
+  { label: 'How it works', section: 'how-it-works' },
+  { label: 'Compare', to: '/compare' },
+  { label: 'Blog', to: '/blog' },
+  { label: 'FAQs', section: 'faq' },
+];
+
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
@@ -212,25 +222,39 @@ export default function Header() {
           Scrappx
         </a>
 
-        {/* Guests get no center links at all (no Home / FAQs / Contact /
-            Generate leads) — just the logo on the left and the Login +
-            Signup buttons on the right. Logged-in users' page links now
-            live inside the account dropdown below (see .nav-account) —
-            clicking the name shows Generate leads / Custom Query /
-            Progress Report / Search History together with Edit name /
-            Log out, instead of a separate top-level nav row. */}
+        {/* Center links (visible on desktop; on mobile they live inside the
+            hamburger menu below). */}
+        <ul className="nav-center">
+          {NAV_LINKS.map((link) => (
+            <li key={link.label}>
+              {link.to ? (
+                <NavLink
+                  to={link.to}
+                  className={({ isActive }) => `nav-center-link${isActive ? ' is-active' : ''}`}
+                  onClick={closeMenu}
+                >
+                  {link.label}
+                </NavLink>
+              ) : (
+                <a href={`/#${link.section}`} className="nav-center-link" onClick={handleSectionNav(link.section)}>
+                  {link.label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
 
         <div className="nav-account" ref={accountRef}>
           {isLoggedIn ? (
             <>
               <button
                 type="button"
-                className="btn btn-primary btn-nav nav-cta-desktop nav-account-toggle"
+                className="nav-account-toggle nav-account-btn"
                 onClick={toggleAccountMenu}
                 aria-haspopup="menu"
                 aria-expanded={accountMenuOpen}
               >
-                {displayName}
+                <span className="nav-account-name">{displayName}</span>
                 <svg
                   className="nav-account-chevron"
                   width="12"
@@ -331,11 +355,11 @@ export default function Header() {
             </>
           ) : (
             <div className="nav-auth-buttons">
-              <button type="button" className="btn nav-btn-outline btn-nav" onClick={goToLogin}>
-                Log In
+              <button type="button" className="nav-login-link" onClick={goToLogin}>
+                Log in
               </button>
-              <button type="button" className="btn btn-primary nav-cta-desktop btn-nav" onClick={goToSignup}>
-                Sign Up
+              <button type="button" className="nav-getfree-btn" onClick={goToSignup}>
+                Get it free
               </button>
             </div>
           )}
@@ -355,6 +379,21 @@ export default function Header() {
       </nav>
 
       <div className={`nav-mobile${menuOpen ? ' is-open' : ''}`}>
+        <ul className="nav-mobile-links nav-mobile-main-links">
+          {NAV_LINKS.map((link) => (
+            <li key={link.label}>
+              {link.to ? (
+                <NavLink to={link.to} onClick={closeMenu} className={({ isActive }) => (isActive ? 'active' : undefined)}>
+                  {link.label}
+                </NavLink>
+              ) : (
+                <a href={`/#${link.section}`} onClick={handleSectionNav(link.section)}>
+                  {link.label}
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
         {isLoggedIn ? (
           <>
             <ul className="nav-mobile-links">
@@ -407,11 +446,11 @@ export default function Header() {
           </>
         ) : (
           <div className="nav-mobile-auth-buttons">
-            <button type="button" className="btn nav-btn-outline" onClick={goToLogin}>
-              Log In
+            <button type="button" className="nav-login-link nav-login-link-mobile" onClick={goToLogin}>
+              Log in
             </button>
-            <button type="button" className="btn btn-primary" onClick={goToSignup}>
-              Sign Up
+            <button type="button" className="nav-getfree-btn nav-getfree-btn-mobile" onClick={goToSignup}>
+              Get it free
             </button>
           </div>
         )}

@@ -533,6 +533,526 @@ export const INDUSTRY_GUIDES = {
       { q: 'What do photographers typically buy?', a: 'Cameras and lenses, editing software, albums and prints, studio management tools, websites and marketing support.' },
     ],
   },
+
+  'pharmacy-leads': {
+    heading: 'How to build a pharmacy leads list that gets replies',
+    paras: [
+      `A pharmacy leads list is only useful if it points to businesses you can actually serve. Start by deciding whether you want independent pharmacies, small local chains or both. Independent owners usually make purchasing decisions themselves, while chain locations often route buying through a head office, so your first message should match who you are really writing to.`,
+      `Most pharmacy websites list a store phone number, opening hours and a contact form, and some show a public email. Treat the phone number as your main channel and use any email as a second touch. When you export your pharmacy email list to Excel, sort by rows that have an email and call the rest, so no lead is wasted.`,
+      `Keep outreach focused on business topics such as stock ordering, home delivery, online ordering, loyalty or local visibility, and avoid anything that reads like medical advice. A short message that names the pharmacy's town and one useful idea is far more effective than a long product brochure.`,
+    ],
+    uses: [
+      { t: 'Software and POS vendors', d: 'Find independent pharmacies in your service area and offer inventory, point-of-sale or prescription-workflow software with a local demo.' },
+      { t: 'Delivery and ordering platforms', d: 'Reach pharmacies without online ordering and introduce delivery, click-and-collect or reminder tools that suit small shops.' },
+      { t: 'Marketing and packaging suppliers', d: 'Offer local SEO, branded bags, labels and shelf displays to pharmacies that want to stand out from larger chains.' },
+    ],
+    tips: [
+      `Mention the pharmacy's town or neighbourhood in the first line.`,
+      `Check the website for existing services, such as delivery, before you offer them.`,
+      `Call stores that list a phone but no email, since many pharmacies prefer calls.`,
+      `Keep one clear next step, for example a 10-minute call or a sample request.`,
+    ],
+    faqs: [
+      { q: `How do I get a pharmacy mailing list for my city?`, a: `Choose the country, add the town or up to 50 ZIP codes, and start the search with the pharmacy keyword. When the job finishes, export the list to Excel.` },
+      { q: `Can I find pharmacies near a specific ZIP code?`, a: `Yes. Add the ZIP codes in the batch field and the tool runs one search per ZIP, then merges the results into one deduplicated pharmacy database.` },
+      { q: `Can I narrow the list to independent pharmacies?`, a: `The search returns pharmacies that rank in your area. After exporting, check the websites and remove large chains in Excel to keep only independent shops.` },
+      { q: `Is it legal to email pharmacies from a scraped list?`, a: `Rules differ by country. Many places allow B2B outreach if you identify yourself and honour opt-outs, but laws such as CAN-SPAM, GDPR and PECR vary, so check the rules for your target market.` },
+    ],
+  },
+
+  'optometrist-leads': {
+    heading: 'A practical guide to finding optometrist and optician leads',
+    paras: [
+      `Eye care practices fall into two broad groups: independent optometrists who own their practice, and retail optical stores that are part of a chain or franchise. Independent practices usually decide on suppliers, software and marketing themselves, so they are the best targets for most optometrist leads campaigns.`,
+      `Practice websites normally show services, brands carried, opening hours and a booking link. Use this information to personalise outreach: mention a frame brand they stock, a service such as contact-lens fittings, or a location they serve. Your export gives you the website, phone and any public email so you can check each practice before contacting it.`,
+      `Timing matters in eye care. Many practices review suppliers and equipment at the start of the year and before major shows, and recall reminders, online booking and review requests are year-round topics. Offer one specific improvement rather than a general service list.`,
+    ],
+    uses: [
+      { t: 'Eyewear and lens suppliers', d: 'Introduce new frame collections, lens lines or lab services to opticians in the cities you cover and invite them to request samples.' },
+      { t: 'Equipment and software vendors', d: 'Contact practices that may need updated diagnostic equipment, booking systems or patient-recall software.' },
+      { t: 'Local marketing agencies', d: 'Offer Google Business Profile optimisation, review generation and local SEO to practices that want more new-patient exams.' },
+    ],
+    tips: [
+      `Reference a brand or service from the practice website in your first sentence.`,
+      `Address the owner or practice manager rather than a general inbox when you can.`,
+      `Avoid clinical claims and focus on business benefits like bookings and recall.`,
+      `Follow up by phone when no email is listed.`,
+    ],
+    faqs: [
+      { q: `How do I find opticians near me for sales outreach?`, a: `Select the country, choose your town or enter ZIP codes, and run the optometrist search. Change the keyword to optician or eyewear store to widen the list.` },
+      { q: `Can I filter the list by city?`, a: `Run separate searches per town or batch ZIP codes. After exporting to Excel, you can sort and filter the leads by location.` },
+      { q: `Do optometrist leads include owner names?`, a: `The export focuses on business name, website, phone and email. Owner and staff names are usually on the practice website, which is included in each row.` },
+      { q: `How many optician leads can one search return?`, a: `It depends on the area and how many practices have an online presence. Larger cities and more ZIP codes return bigger lists, with duplicates merged automatically.` },
+    ],
+  },
+
+  'dermatologist-leads': {
+    heading: 'How to build a dermatologist and cosmetic clinic lead list',
+    paras: [
+      `Dermatology practices and cosmetic clinics are related but buy very differently. Medical dermatology clinics focus on diagnosis and treatment, while aesthetic clinics and medical spas invest in devices, injectables, skincare lines and marketing. Decide which segment you serve before you start, then adjust the keyword accordingly.`,
+      `Clinic websites usually list treatments, doctors and a booking form, with a main phone number and sometimes an email. The more specific your message is to those treatments, the better your response rate will be. Use the exported website column to review each clinic's menu in a few seconds before you write to it.`,
+      `Keep your outreach compliant and professional. Focus on business topics such as patient acquisition, booking flow, reviews and product supply, and avoid any statement that could be read as medical or clinical advice. Clinics respond to clear, concise messages that respect their time.`,
+    ],
+    uses: [
+      { t: 'Device and product suppliers', d: 'Offer professional skincare lines, consumables or device demos to aesthetic clinics in the cities you serve.' },
+      { t: 'Marketing agencies', d: 'Pitch local SEO, social media and paid ads to clinics that want more consultation requests.' },
+      { t: 'Software vendors', d: 'Introduce online booking, digital consent forms and patient-communication tools to practices that still rely on manual processes.' },
+    ],
+    tips: [
+      `Mention one treatment from the clinic's website in the first line.`,
+      `Offer a specific, measurable benefit, such as more consultation bookings.`,
+      `Keep messages short and avoid medical language.`,
+      `Offer a sample or demo as a low-pressure next step.`,
+    ],
+    faqs: [
+      { q: `Can I get cosmetic clinic leads for one city?`, a: `Yes. Select the country, add the town or ZIP codes, and run the search. Use keywords like aesthetic clinic or medical spa to focus on cosmetic providers.` },
+      { q: `Are dermatologist email addresses always available?`, a: `No. Emails are included only when they are public. Many clinics list a phone number and a booking form, which the export also captures where possible.` },
+      { q: `Can I target skin clinics in several countries?`, a: `Yes. Run a search for each country, or use ZIP code batches within a country, and combine the Excel exports.` },
+      { q: `What is the best way to follow up with clinics?`, a: `Send a short email, then follow up by phone a few days later using the number in your export. Mention a specific treatment from their site to show you did your research.` },
+    ],
+  },
+
+  'nail-salon-leads': {
+    heading: 'Finding nail salon and barber shop leads that convert',
+    paras: [
+      `Nail salons and barber shops are some of the most numerous local businesses in any city, which makes a clean list very valuable. Because the owner is often on the shop floor, the best moments to reach them are before opening, after closing or through a quick phone call or direct message.`,
+      `Their websites are often simple one-page sites or booking links, and many also have Instagram or Facebook pages. The nail salon leads export gives you the website, phone and any public email, so you can combine email, calls and social outreach in one campaign.`,
+      `Focus your offer on something that fits a busy shop: reliable product delivery, fewer no-shows, a simpler booking tool, or help getting more local clients. Photos and short examples work better than long explanations.`,
+    ],
+    uses: [
+      { t: 'Product and supply distributors', d: 'Introduce polishes, gels, tools and furniture to salons in your delivery area and offer starter kits or trade pricing.' },
+      { t: 'Booking and POS vendors', d: 'Reach salons that still use paper diaries or messaging apps and offer online booking, reminders and card payments.' },
+      { t: 'Social media and ad agencies', d: 'Offer Instagram, TikTok and local ad management to salons that rely on visuals to win new clients.' },
+    ],
+    tips: [
+      `Mention the salon's town and something visible from its social profile.`,
+      `Use short, mobile-friendly messages; owners usually read on their phone.`,
+      `Call or message outside peak hours, such as mid-morning.`,
+      `Offer a sample, trial or discount to make the first step easy.`,
+    ],
+    faqs: [
+      { q: `How can I find nail salons in a specific area?`, a: `Pick the country, add the town or ZIP codes and run the search. The tool collects salons that rank locally for the nail salon keyword and merges duplicates.` },
+      { q: `Can I use the list for barber shop outreach?`, a: `Yes. Change the keyword to barber shop or barbershop and run a new search, then export the barber leads separately.` },
+      { q: `Do I get social media links?`, a: `The export focuses on website, phone and email. Social profiles are normally linked from the salon's website, so you can check them before you reach out.` },
+      { q: `Is cold email effective for small salons?`, a: `It can work, but many owners respond better to a call, text or direct message. That is why the export includes phone numbers as well as any public email.` },
+    ],
+  },
+
+  'landscaping-leads': {
+    heading: 'How to find landscaping company leads for your territory',
+    paras: [
+      `Landscaping, lawn care and garden design companies serve defined areas, so the best lead lists are built around the neighbourhoods and ZIP codes you can actually serve. Start with a small territory, test your message and expand once you know which segment replies.`,
+      `Most landscapers publish a phone number, a service list and a quote form, with email less common. Use the exported website to check whether a company does residential, commercial or both, and write to them accordingly. A mix of email and phone works best because crews are often in the field during the day.`,
+      `Seasonality shapes the whole industry. Equipment suppliers, plant nurseries and software vendors usually reach out in late winter, while lead-generation and marketing services are most relevant just before the season starts. Offer something that saves time or brings in more jobs.`,
+    ],
+    uses: [
+      { t: 'Equipment and tool dealers', d: 'Offer mowers, trimmers, blowers or trucks to crews preparing for the spring season and follow up by phone.' },
+      { t: 'Material and plant suppliers', d: 'Reach landscapers who buy mulch, stone, soil and plants regularly and offer delivery or trade accounts.' },
+      { t: 'Software and marketing providers', d: 'Introduce quoting, scheduling and invoicing tools or local SEO services to growing landscaping businesses.' },
+    ],
+    tips: [
+      `Reach out in late winter or early spring, before the busy season.`,
+      `Match your offer to residential or commercial focus shown on their site.`,
+      `Keep messages brief and use a phone call for follow-up.`,
+      `Mention a nearby town or recent project to show relevance.`,
+    ],
+    faqs: [
+      { q: `How do I get landscaping leads in my city?`, a: `Choose the country and town, or add ZIP codes, and run the landscaping search. Export the list to Excel when the job finishes.` },
+      { q: `Can I target lawn care companies separately?`, a: `Yes. Edit the keyword to lawn care or lawn mowing service and run a new search to build a separate list.` },
+      { q: `Do landscapers list email addresses?`, a: `Some do. Emails are included when they appear publicly on the company website. The export also contains the website and phone number.` },
+      { q: `Can I use the list for equipment sales?`, a: `Yes. Equipment and supply dealers commonly use location-based lists to find new trade customers within their delivery range.` },
+    ],
+  },
+
+  'pest-control-leads': {
+    heading: 'Building a pest control leads list that works',
+    paras: [
+      `Pest control companies are good B2B targets because they run on recurring contracts and need reliable suppliers, software and marketing. Before you build your list, decide whether you want residential specialists, commercial pest management firms, or both, as their needs and buying processes differ.`,
+      `Company websites usually highlight service areas, certifications and emergency call numbers. These details help you personalise outreach and also show how professional the company is. A pest control leads export with website, phone and any public email lets you combine calls and emails for better reach.`,
+      `Make your message practical. Talk about route efficiency, missed calls, product availability or bookings, not general marketing language. Many owners are in the field most of the day, so short, clear messages with one next step get better replies.`,
+    ],
+    uses: [
+      { t: 'Product and equipment distributors', d: 'Offer treatment products, sprayers and protective gear to pest control firms in your delivery area.' },
+      { t: 'Field-service software vendors', d: 'Introduce routing, scheduling and recurring-billing tools that help companies manage service plans.' },
+      { t: 'Lead-generation agencies', d: 'Pitch local SEO, Google Ads and call tracking to companies that depend on urgent searches.' },
+    ],
+    tips: [
+      `Mention service areas listed on their site to show you read it.`,
+      `Offer something that reduces missed calls or saves route time.`,
+      `Call early morning or late afternoon, when technicians are between jobs.`,
+      `Follow up after a few days with a short second message.`,
+    ],
+    faqs: [
+      { q: `Can I search for exterminators near a specific ZIP code?`, a: `Yes. Enter ZIP codes in the batch field and the tool runs one search per ZIP, then merges the results into one pest control list.` },
+      { q: `Does the list include commercial pest management firms?`, a: `It includes pest control companies that rank in your area. Check each website to see whether they serve residential, commercial or both.` },
+      { q: `How often should I refresh my pest control list?`, a: `Run a new search every few months to pick up new companies and updated contact details, since businesses open, close and change websites regularly.` },
+      { q: `Can I filter out companies with no phone number?`, a: `Yes. After exporting to Excel, filter the phone column to remove blanks or to prioritise leads with both phone and email.` },
+    ],
+  },
+
+  'painter-leads': {
+    heading: 'How to find painting contractor and decorator leads',
+    paras: [
+      `Painting and decorating contractors work locally, so a ZIP-code based painter leads list is much more useful than a national database. Decide whether you want residential painters, commercial contractors or specialist decorators, and use the keyword box to match.`,
+      `Most painting companies publish a phone number, service list, gallery and a quote form, with email less common. Use the website to check the type of work they do, and mention something specific, such as a recent project or service area, in your first message.`,
+      `Offers that save time or win jobs work best: faster supplier delivery, trade pricing, quoting software, or help getting more local enquiries. Keep it simple and offer one clear next step, such as a trade account or a short call.`,
+    ],
+    uses: [
+      { t: 'Paint and coatings suppliers', d: 'Offer trade accounts, colour samples and delivery to contractors in your coverage area.' },
+      { t: 'Estimating and quoting software', d: 'Introduce tools that create quotes faster and manage job schedules for small crews.' },
+      { t: 'Marketing and review services', d: 'Offer local SEO, photo galleries and review collection to painters who want more customers.' },
+    ],
+    tips: [
+      `Mention a project type or service area from their website.`,
+      `Offer trade pricing or a sample to start the conversation.`,
+      `Send messages early morning before crews leave for jobs.`,
+      `Use a phone call for follow-up when email is not available.`,
+    ],
+    faqs: [
+      { q: `How do I find painters and decorators in my area?`, a: `Choose the country, add the town or ZIP codes and run the search with the painting contractor keyword. Export the results to Excel when done.` },
+      { q: `Can I find commercial painters only?`, a: `Yes. Change the keyword to commercial painter or industrial painting contractor and run a new search.` },
+      { q: `Do painter leads include email addresses?`, a: `Emails are included when publicly listed on the website. Many painters list only a phone number or quote form, so the export also includes the phone and website.` },
+      { q: `Is a painting contractor list useful for suppliers?`, a: `Yes. Paint, tool and equipment suppliers use local lists to find new trade customers and offer accounts, samples and delivery.` },
+    ],
+  },
+
+  'locksmith-leads': {
+    heading: 'A guide to finding locksmith leads for B2B outreach',
+    paras: [
+      `Locksmith businesses vary from solo mobile operators to larger firms with shops, vans and commercial contracts. To build a useful locksmith leads list, decide whether you sell to emergency and automotive locksmiths, commercial security specialists, or all of them.`,
+      `Locksmith websites normally list services, coverage areas and a phone number prominently, since most customers call. Email is less common. The export includes the website, phone and any public email, so you can call first and send a follow-up message where an email is available.`,
+      `Offer something that matters to a busy locksmith: reliable stock, trade pricing, programming tools, job-dispatch software or help capturing more calls. Short, practical messages work better than long introductions.`,
+    ],
+    uses: [
+      { t: 'Lock and hardware distributors', d: 'Introduce cylinders, safes and access-control hardware to locksmiths in your region and offer trade accounts.' },
+      { t: 'Tool and key-programming suppliers', d: 'Reach automotive locksmiths who need transponder and programming equipment.' },
+      { t: 'Marketing and software providers', d: 'Offer call tracking, dispatch tools and local SEO to locksmiths that rely on urgent search traffic.' },
+    ],
+    tips: [
+      `Start with a phone call; most locksmiths prefer calls to email.`,
+      `Mention the service area listed on their site.`,
+      `Offer a catalog or trade price list as a low-pressure first step.`,
+      `Check the website to match your offer to their services.`,
+    ],
+    faqs: [
+      { q: `Can I find locksmiths in a specific city or ZIP code?`, a: `Yes. Choose the country and town or add ZIP codes, and the tool returns locksmith businesses ranking locally for that area.` },
+      { q: `Can I search for car key specialists only?`, a: `Yes. Change the keyword to automotive locksmith or car key replacement and run a new search.` },
+      { q: `How reliable are phone numbers in the list?`, a: `Phone numbers are taken from public listings and websites. Businesses can change numbers, so verify important leads before a large campaign.` },
+      { q: `Can I use this list for a directory or marketing project?`, a: `Yes, as long as you follow the rules in your country for business contact and data use. Check local laws before you start outreach.` },
+    ],
+  },
+
+  'moving-company-leads': {
+    heading: 'How to build a moving company lead list',
+    paras: [
+      `Moving and relocation firms include local movers, long-distance carriers, office relocation specialists and small van-and-driver operations. Start by deciding which segment fits your product, then use the keyword box to match it.`,
+      `Moving company websites normally show services, service areas, quote forms and phone numbers, and some publish email addresses. A moving company leads export combines the website, phone and any public email, so you can check what each firm does before you write.`,
+      `The best offers help movers book more jobs or run trucks more efficiently: supplies at trade prices, fleet financing, dispatch software or lead generation. Contact companies before the summer rush, when they are planning stock and marketing.`,
+    ],
+    uses: [
+      { t: 'Packing and equipment suppliers', d: 'Offer boxes, pads, straps and dollies to movers in your delivery area, with volume pricing.' },
+      { t: 'Fleet and insurance providers', d: 'Reach moving companies about truck leasing, fuel cards and commercial insurance.' },
+      { t: 'Lead and marketing providers', d: 'Offer local SEO, paid ads or lead programs to firms that want more quote requests.' },
+    ],
+    tips: [
+      `Reach out in late winter or spring, before the summer peak.`,
+      `Mention the service area or type of move listed on their site.`,
+      `Offer volume pricing or a free sample pack.`,
+      `Follow up by phone, since dispatchers often prefer calls.`,
+    ],
+    faqs: [
+      { q: `How do I find moving companies in my area?`, a: `Pick the country, add the town or ZIP codes and run the moving company search. Export the results to Excel when the job finishes.` },
+      { q: `Can I target long-distance movers only?`, a: `Yes. Edit the keyword to long distance movers or interstate moving company and run a new search.` },
+      { q: `Do I get owner names?`, a: `The export includes business name, website, phone and email. Owner names are usually on the company website listed in each row.` },
+      { q: `How many ZIP codes can I add?`, a: `You can add up to 50 ZIP codes in one job. The tool runs one search per ZIP and merges the results into one list without duplicates.` },
+    ],
+  },
+
+  'interior-designer-leads': {
+    heading: 'Finding interior designer leads for suppliers and service providers',
+    paras: [
+      `Interior designers and design studios are influencers in the buying process: they choose furniture, lighting, fabrics, tiles and finishes for clients. For suppliers, a good interior designer leads list is a direct route to specifiers who buy repeatedly.`,
+      `Studio websites are portfolios with project photos, a services page and a contact form. Open a few before you write, so you can mention a style, project or location. The export gives you the website, phone and any public email, which makes personalised outreach quick.`,
+      `Designers value reliability, trade pricing, samples and fast lead times. Offer an easy way to see your products, such as a digital catalog, sample kit or showroom visit. Avoid generic mass emails; one personalised line makes a big difference.`,
+    ],
+    uses: [
+      { t: 'Furniture and lighting brands', d: 'Offer trade accounts, samples and showroom invitations to studios in your region.' },
+      { t: 'Materials and finishes suppliers', d: 'Reach designers who specify tile, stone, wallpaper or fabrics and want reliable supply.' },
+      { t: 'Software and visualization vendors', d: 'Introduce rendering, mood-board and project-management tools to growing studios.' },
+    ],
+    tips: [
+      `Mention a specific project or style from their portfolio.`,
+      `Send a digital catalog link rather than large attachments.`,
+      `Offer samples or a trade discount for first orders.`,
+      `Invite them to a local showroom or event.`,
+    ],
+    faqs: [
+      { q: `How do I find interior designers in a specific city?`, a: `Choose the country and town, or add ZIP codes, and run the search. Export the studios to Excel with website, phone and email where available.` },
+      { q: `Can I include home stagers and decorators?`, a: `Yes. Change the keyword to home stager or interior decorator and run an additional search, then combine the exports.` },
+      { q: `Why do designers rarely list direct emails?`, a: `Many prefer enquiries through a form. The export still gives you the website and phone, and includes the email when it is publicly shown.` },
+      { q: `Can suppliers outside my city be excluded?`, a: `Yes. Limit your search to the towns or ZIP codes you serve, and filter the Excel file by location if needed.` },
+    ],
+  },
+
+  'car-dealership-leads': {
+    heading: 'How to build a car dealership leads list',
+    paras: [
+      `Car dealerships are among the biggest local advertisers, which makes them attractive B2B prospects for software, marketing and service vendors. Start by deciding whether you want franchised new-car dealers, independent used-car lots, or both.`,
+      `Dealer websites list inventory, departments and phone numbers, and many have contact forms for sales and service. The export includes the website, phone and any public email, so you can look at inventory and department structure before reaching out.`,
+      `Think about who buys what. Marketing and CRM tools usually go to the general manager or digital lead, parts and equipment go to the service manager, and financing or warranty offers go to the finance manager. Matching the message to the right role improves your reply rate.`,
+    ],
+    uses: [
+      { t: 'CRM and inventory software', d: 'Offer lead-management, inventory syndication and follow-up tools to dealers who still rely on spreadsheets.' },
+      { t: 'Automotive marketing agencies', d: 'Pitch video, social and local search campaigns to dealers in the cities you cover.' },
+      { t: 'Accessory and service providers', d: 'Sell detailing, accessories, reconditioning and warranty products to dealers and used-car lots.' },
+    ],
+    tips: [
+      `Address the right department head, not a general inbox.`,
+      `Mention inventory size or a promotion from the dealer website.`,
+      `Use calls for service and parts offers.`,
+      `Offer a short demo or a small pilot to reduce risk.`,
+    ],
+    faqs: [
+      { q: `How do I find car dealers near a ZIP code?`, a: `Enter ZIP codes in the batch field and the tool runs one search per ZIP, then merges the dealership results into a single list.` },
+      { q: `Can I target used car lots only?`, a: `Yes. Change the keyword to used car dealer or pre-owned vehicles and run a new search.` },
+      { q: `Do I get dealership group information?`, a: `The export lists each dealership separately with its website. Group ownership is usually shown on the site, so you can spot sister dealerships.` },
+      { q: `Can I use the list for auto finance or insurance leads?`, a: `Yes, many finance and insurance providers contact dealerships to build partnerships. Follow local rules for business outreach.` },
+    ],
+  },
+
+  'car-wash-leads': {
+    heading: 'Finding car wash and detailing business leads',
+    paras: [
+      `The car care sector includes tunnel car washes, self-service bays, mobile detailers and premium detailing studios. Each segment buys different products, so decide whether you are selling chemicals, equipment, software or marketing before you build your car wash leads list.`,
+      `Websites for car washes show services, prices and locations, while detailing studios often highlight before-and-after photos and packages. The export includes the website, phone and any public email, so you can view each business before you contact it and tailor your offer.`,
+      `Operators care about throughput, chemical costs, uptime and repeat revenue from memberships. Offer something that improves one of these points, such as lower chemical cost, faster service, subscription tools or more local customers.`,
+    ],
+    uses: [
+      { t: 'Chemical and equipment suppliers', d: 'Offer cleaning products, polishers, pumps and tunnel equipment to operators in your delivery area.' },
+      { t: 'Membership and POS software', d: 'Introduce subscription, license-plate and payment tools to car washes that want recurring revenue.' },
+      { t: 'Local marketing providers', d: 'Offer Google Business Profile management, review requests and local ads.' },
+    ],
+    tips: [
+      `Specify whether you serve detailers, tunnels or self-service sites.`,
+      `Offer a sample, demo or trial order.`,
+      `Mention a specific service or package shown on their site.`,
+      `Follow up by phone, since managers are often on site.`,
+    ],
+    faqs: [
+      { q: `How do I find car washes near me for B2B sales?`, a: `Select the country, add the town or ZIP codes and run the car wash search. Export the leads to Excel for outreach.` },
+      { q: `Can I find mobile detailers?`, a: `Yes. Change the keyword to mobile car detailing or auto detailing and run a new search.` },
+      { q: `Does the list show opening hours?`, a: `The export focuses on name, website, phone and email. Opening hours and services are on each business website.` },
+      { q: `How can I segment my car wash list?`, a: `Export to Excel and sort by city or by whether a phone or email was found. Use separate searches for tunnels, self-service and detailing.` },
+    ],
+  },
+
+  'marketing-agency-leads': {
+    heading: 'How to find marketing agency leads for your B2B offer',
+    paras: [
+      `Marketing, SEO, design and advertising agencies are repeat buyers of tools, freelancers and white-label services. If you sell to agencies, a targeted marketing agency leads list saves hours of manual research and helps you reach decision makers by location.`,
+      `Agency websites list services, case studies and team members, which makes personalisation straightforward. The export gives you the website, phone and any public email so you can check what each agency sells before you propose a partnership.`,
+      `Agency owners get many cold emails, so be specific and short. Mention a service line or client type, explain how you help them deliver more or save time, and suggest a simple next step such as a short call or a sample deliverable.`,
+    ],
+    uses: [
+      { t: 'White-label service providers', d: 'Offer SEO, web design, content or development capacity to agencies that want to grow without hiring.' },
+      { t: 'SaaS tools for agencies', d: 'Introduce reporting, project-management, CRM or automation tools to agency teams.' },
+      { t: 'Recruitment and freelance platforms', d: 'Connect agencies with freelancers and specialists for peak workloads.' },
+    ],
+    tips: [
+      `Reference a case study or service from the agency website.`,
+      `Lead with the benefit, such as saved hours or higher margin.`,
+      `Offer a sample deliverable or a free trial.`,
+      `Follow up once after a few days; do not send long sequences.`,
+    ],
+    faqs: [
+      { q: `How do I get a list of digital marketing agencies?`, a: `Choose the country and optionally a town or ZIP codes, then run the digital marketing agency search and export to Excel.` },
+      { q: `Can I target SEO or web design agencies separately?`, a: `Yes. Edit the keyword to SEO agency, web design agency, PPC agency or social media agency and run separate searches.` },
+      { q: `Do agencies show email addresses publicly?`, a: `Many do, often as a general contact address. The export includes public emails along with the website and phone number.` },
+      { q: `Can I use the list for partnership outreach?`, a: `Yes. Agencies are common targets for white-label, reseller and referral partnerships. Check local rules for B2B outreach.` },
+    ],
+  },
+
+  'it-services-leads': {
+    heading: 'A guide to finding IT services and web developer leads',
+    paras: [
+      `IT service providers include managed service providers, break-fix support firms, web developers and software houses. A good IT services leads list starts with a clear choice of segment, since each one buys different tools and has a different sales cycle.`,
+      `Company websites usually list services, supported technologies and certifications, so you can quickly see whether a provider fits your product. The export includes the website, phone and any public email, which lets you personalise outreach and prioritise the best-fit companies.`,
+      `IT businesses are used to evaluating vendors, so be direct and technical where it helps. Share pricing, partner terms or a demo link early, and focus on margin, support and ease of deployment.`,
+    ],
+    uses: [
+      { t: 'Security and backup vendors', d: 'Recruit MSPs and IT consultants as resellers or channel partners for security, backup and monitoring tools.' },
+      { t: 'Hardware and cloud resellers', d: 'Offer partner programs, pricing and support to IT companies that supply clients with devices and cloud services.' },
+      { t: 'Recruitment and outsourcing firms', d: 'Connect IT companies with developers, engineers and support staff when projects grow.' },
+    ],
+    tips: [
+      `Mention the technologies or services listed on their site.`,
+      `Share partner terms and margins clearly.`,
+      `Offer a short demo or trial account.`,
+      `Target decision makers such as owners or service managers.`,
+    ],
+    faqs: [
+      { q: `How can I find managed service providers (MSPs) in my area?`, a: `Pick the country, add a town or ZIP codes, and run the search with the keyword managed service provider. Export the list to Excel.` },
+      { q: `Can I find web developers and app development companies?`, a: `Yes. Change the keyword to web developer, app development company or software development company and run another search.` },
+      { q: `Is the IT services list useful for partner recruitment?`, a: `Yes. Software and hardware vendors use location-based lists to recruit resellers, referral partners and channel partners.` },
+      { q: `How do I avoid duplicates across searches?`, a: `Each job merges duplicate businesses. When combining multiple exports, remove duplicate websites in Excel before you import into your CRM.` },
+    ],
+  },
+
+  'mortgage-broker-leads': {
+    heading: 'Building a mortgage broker and financial advisor lead list',
+    paras: [
+      `Mortgage brokers, financial planners and advisory firms are professional service businesses that rely on referrals, local reputation and trust. A targeted mortgage broker leads list helps software vendors, marketers and referral partners reach them without buying a stale database.`,
+      `Their websites typically show services, credentials, a contact form and a phone number, with email less common. The export includes the website, phone and any public email, so you can review each firm and personalise your message.`,
+      `Because these firms operate in regulated markets, keep outreach professional and factual. Focus on topics such as client communication, document handling, referral partnerships and website performance, and avoid anything that sounds like financial advice.`,
+    ],
+    uses: [
+      { t: 'CRM and workflow vendors', d: 'Offer client-management, e-signature and document tools to brokers who handle many applications.' },
+      { t: 'Referral partners', d: 'Real estate agents, accountants and lawyers can find brokers to partner with for mutual referrals.' },
+      { t: 'Compliant marketing agencies', d: 'Pitch local SEO, content and lead generation designed for regulated financial services.' },
+    ],
+    tips: [
+      `Be concise, professional and specific about your offer.`,
+      `Mention a service, credential or area they highlight on their website.`,
+      `Check local rules for contacting financial professionals.`,
+      `Offer a short call or a case study as the next step.`,
+    ],
+    faqs: [
+      { q: `How do I find mortgage brokers in a specific city?`, a: `Choose the country and town or add ZIP codes, run the mortgage broker search and export the leads to Excel.` },
+      { q: `Can I find independent financial advisors instead?`, a: `Yes. Change the keyword to financial advisor, financial planner or wealth management and run another search.` },
+      { q: `Are there extra rules for financial services outreach?`, a: `Financial services can have stricter marketing and consent rules in some countries. Review local regulations before you contact firms.` },
+      { q: `What data do I get for each firm?`, a: `Business name and website, plus phone number and email address when they are publicly listed. Everything is downloadable as an Excel file.` },
+    ],
+  },
+
+  'tutoring-center-leads': {
+    heading: 'How to find tutoring center, coaching and school leads',
+    paras: [
+      `Education businesses include small tutoring centers, exam-prep coaching institutes, language schools, private schools and after-school programs. Because their needs differ, decide whether you sell to small owner-run centers or to larger institutions with formal purchasing.`,
+      `Tutoring and coaching websites list courses, locations, results and contact details, and many also publish enquiry forms and phone numbers. The export gives you the website, phone and any public email, so you can see each center's subjects and tailor your message.`,
+      `The education calendar drives buying: admissions seasons, new terms and exam periods are the best moments to reach out. Offer something that saves time or helps enrol more students, such as learning platforms, fee-collection tools, content or local advertising.`,
+    ],
+    uses: [
+      { t: 'EdTech and software vendors', d: 'Offer learning platforms, scheduling and fee-management software to centers that still rely on manual processes.' },
+      { t: 'Content and supply providers', d: 'Sell books, worksheets, furniture and classroom supplies to tutoring centers and private schools.' },
+      { t: 'Admissions marketing agencies', d: 'Pitch local ads, SEO and parent-communication tools to institutions that want more enrolments.' },
+    ],
+    tips: [
+      `Mention a course or subject from their website.`,
+      `Reach out before admissions or exam seasons.`,
+      `Offer a demo or free trial for a term.`,
+      `Address the director or owner, not a general inbox.`,
+    ],
+    faqs: [
+      { q: `How can I find tutoring centers near me?`, a: `Select the country, add the town or ZIP codes and run the tutoring center search. Export the list to Excel when it finishes.` },
+      { q: `Can I target language schools or exam coaching only?`, a: `Yes. Change the keyword to language school, IELTS coaching, SAT prep or exam coaching and run a new search.` },
+      { q: `Does the list include private schools?`, a: `Private schools can appear when you use keywords like private school or international school. Run a separate search for each type.` },
+      { q: `Do I get principal or owner names?`, a: `The export focuses on business name, website, phone and email. Names are normally on the website, which is included in each row.` },
+    ],
+  },
+
+  'daycare-leads': {
+    heading: 'Finding daycare, preschool and childcare center leads',
+    paras: [
+      `Childcare centers include daycares, nurseries, preschools, Montessori schools and after-school clubs. They are community businesses that depend on local reputation, so a daycare leads list built by town or ZIP code lets you focus on the neighbourhoods where you operate.`,
+      `Daycare websites usually describe programs, ages, opening hours and enrolment contact details, with a phone number and often a form. The export gives you the website, phone and any public email so you can check the program and write a relevant message.`,
+      `Directors have limited time, so keep outreach short and practical. Offer help with enrolment, paperwork, parent communication, supplies or insurance, and avoid statements about child care quality or safety claims.`,
+    ],
+    uses: [
+      { t: 'Curriculum and supply providers', d: 'Sell learning materials, toys and classroom furniture to centers in your delivery area.' },
+      { t: 'Childcare software vendors', d: 'Offer billing, attendance and parent-app tools to daycares that still use paper and spreadsheets.' },
+      { t: 'Insurance and services providers', d: 'Reach centers about insurance, catering, cleaning and compliance support.' },
+    ],
+    tips: [
+      `Mention the age group or program listed on their website.`,
+      `Keep messages brief and respectful of the director's time.`,
+      `Offer a sample pack or free trial.`,
+      `Avoid claims about child care quality or safety.`,
+    ],
+    faqs: [
+      { q: `How do I find daycares in a specific area?`, a: `Choose the country, add the town or ZIP codes and run the daycare search. Export the leads to Excel.` },
+      { q: `Can I find Montessori or preschool programs instead?`, a: `Yes. Change the keyword to Montessori school, preschool or nursery and run a new search.` },
+      { q: `Do daycare websites list email addresses?`, a: `Often they use an enquiry form, but some list an email. The export includes any public email along with the website and phone.` },
+      { q: `Is it OK to contact childcare centers from a list?`, a: `They are businesses and their contact details are public, but you should still follow local B2B outreach rules and honour opt-out requests.` },
+    ],
+  },
+
+  'hotel-leads': {
+    heading: 'How to build a hotel and guesthouse lead list',
+    paras: [
+      `Hotels, guesthouses, hostels and bed-and-breakfasts range from large branded properties to family-run stays. For most B2B campaigns, independent properties are the best targets because the owner or manager makes the buying decisions directly.`,
+      `Hotel websites show rooms, photos, booking links and contact pages, usually with a phone number and sometimes a reservations or general email. The export includes the website, phone and any public email, so you can check the property type and choose the right message.`,
+      `Seasonality matters. Contact properties a few months before peak season with offers on supplies, software and marketing, and again after the season when owners review costs. Short, practical outreach about direct bookings, guest experience or supplies works best.`,
+    ],
+    uses: [
+      { t: 'Hospitality software vendors', d: 'Introduce property-management, channel-manager and booking-engine tools to independent hotels.' },
+      { t: 'Linen, amenity and furniture suppliers', d: 'Reach hotels and guesthouses that buy bedding, toiletries and room furniture regularly.' },
+      { t: 'Marketing and revenue agencies', d: 'Offer direct-booking websites, local SEO and reputation management to properties that want to reduce OTA commissions.' },
+    ],
+    tips: [
+      `Mention the property's town or a feature from its website.`,
+      `Reach out before peak season.`,
+      `Offer samples for supplies or a demo for software.`,
+      `Target owners or general managers for independent properties.`,
+    ],
+    faqs: [
+      { q: `How do I find hotels in a specific city or country?`, a: `Select the country, add the town or ZIP codes and run the hotel search. Export the list to Excel when it completes.` },
+      { q: `Can I find guesthouses, hostels or B&Bs?`, a: `Yes. Change the keyword to guest house, hostel or bed and breakfast and run a new search.` },
+      { q: `Do I get reservation emails?`, a: `The export includes any public email on the website. Reservation or manager emails are often on the contact page of the hotel site.` },
+      { q: `Can I filter out large chains?`, a: `After exporting to Excel, remove well-known brand websites to keep only independent hotels and guesthouses.` },
+    ],
+  },
+
+  'travel-agency-leads': {
+    heading: 'Finding travel agency and tour operator leads',
+    paras: [
+      `Travel agencies and tour operators range from small local agents to specialist firms for honeymoons, pilgrimages, corporate travel or adventure tours. A focused travel agency leads list helps suppliers, software vendors and marketers reach the right segment.`,
+      `Agency websites list destinations, packages and contact details, and many also show a phone number and enquiry form. The export gives you the website, phone and any public email, so you can see what each agency sells before you write to it.`,
+      `Suppliers can offer partner rates and commissions; software vendors can offer quoting, itinerary and payment tools; marketers can offer local SEO and social campaigns. Reach out ahead of peak travel seasons, when agencies plan promotions and supplier agreements.`,
+    ],
+    uses: [
+      { t: 'Hotels and tour suppliers', d: 'Contact agencies with partner rates, commission details and familiarisation trips.' },
+      { t: 'Booking and CRM software', d: 'Offer quoting, itinerary and payment tools to agencies that still rely on email and spreadsheets.' },
+      { t: 'Marketing and payment providers', d: 'Offer travel SEO, social media campaigns and payment processing for deposits and instalments.' },
+    ],
+    tips: [
+      `Mention a destination or package type from their site.`,
+      `Reach out before peak travel seasons.`,
+      `Offer clear commission or partner terms.`,
+      `Follow up by phone, since many agents prefer calls.`,
+    ],
+    faqs: [
+      { q: `How can I find travel agencies in a specific country or city?`, a: `Choose the country, add a town or ZIP codes and run the travel agency search. Export the leads to Excel.` },
+      { q: `Can I find tour operators or visa consultants?`, a: `Yes. Change the keyword to tour operator, holiday packages or visa consultant and run a new search.` },
+      { q: `Is the list useful for tourism boards and hotels?`, a: `Yes. Tourism boards, hotels and tour suppliers use agency lists to build distribution partnerships.` },
+      { q: `Can I combine several cities in one export?`, a: `Yes. Use ZIP code batches or run separate searches and merge the Excel files, removing duplicate websites.` },
+    ],
+  },
+
+  'florist-leads': {
+    heading: 'A guide to finding florist and bakery leads',
+    paras: [
+      `Florists, flower shops, bakeries and cake studios are small, owner-run businesses with strong seasonal peaks. If you supply flowers, packaging, equipment or services, a florist leads list built by city gives you a direct line to the people who place the orders.`,
+      `Their websites usually show products, delivery areas and order forms, with a phone number and sometimes an email. The export includes the website, phone and any public email, so you can check each shop's style and size before you contact it.`,
+      `Time your outreach before the big dates: Valentine's Day, Mother's Day, wedding season and year-end holidays. Offer reliable supply, quick delivery, easy online ordering or help with local promotion, and keep your message short and friendly.`,
+    ],
+    uses: [
+      { t: 'Wholesalers and packaging suppliers', d: 'Offer fresh stock, vases, ribbons and boxes to flower shops and gift businesses in your delivery area.' },
+      { t: 'Bakery equipment and ingredient suppliers', d: 'Reach bakeries and cake studios that buy ovens, mixers, display cases and ingredients.' },
+      { t: 'Ordering and delivery platforms', d: 'Offer online ordering, delivery coordination and payment tools to small shops.' },
+    ],
+    tips: [
+      `Reach out several weeks before peak dates.`,
+      `Mention a product or style from the shop website.`,
+      `Offer a sample order or trial delivery.`,
+      `Use phone calls, as many shop owners prefer them to email.`,
+    ],
+    faqs: [
+      { q: `How do I find florists in my city?`, a: `Select the country, add the town or ZIP codes and run the florist search. Export the list to Excel when it finishes.` },
+      { q: `Can I find bakeries and cake shops?`, a: `Yes. Change the keyword to bakery, cake shop or patisserie and run another search for that segment.` },
+      { q: `Do flower shops share their email addresses?`, a: `Some do. The export includes public emails along with the website and phone number, so you can call when no email is listed.` },
+      { q: `What is the best time to contact florists?`, a: `Several weeks before Valentine's Day, Mother's Day and the main wedding months, when owners place wholesale orders and plan their displays.` },
+    ],
+  },
 };
 
 export function getIndustryGuide(industry) {

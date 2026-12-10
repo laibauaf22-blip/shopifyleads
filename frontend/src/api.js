@@ -29,11 +29,39 @@ const client = axios.create({
 // so their name/email show up in the Google Sheet. Guests simply have no
 // token, so the header is omitted and everything behaves exactly as
 // before for them.
+// A random per-browser "device id", kept in localStorage and sent with every
+// request as X-Device-Id. The backend uses it (together with the guest cookie
+// and the visitor's IP) to remember that this device already used its free
+// leads, so refreshing the page or clearing cookies can't claim them again.
+const DEVICE_ID_KEY = 'sn_device_id';
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id || !/^[A-Za-z0-9_-]{16,64}$/.test(id)) {
+      id =
+        (typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID().replace(/-/g, '')
+          : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`
+        ).slice(0, 48);
+      if (id.length < 16) id = id.padEnd(16, '0');
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch {
+    // storage blocked (private mode etc.) — the cookie + IP checks still apply
+    return null;
+  }
+}
+
 client.interceptors.request.use((requestConfig) => {
+  requestConfig.headers = requestConfig.headers || {};
   const token = getToken();
   if (token) {
-    requestConfig.headers = requestConfig.headers || {};
     requestConfig.headers.Authorization = `Bearer ${token}`;
+  }
+  const deviceId = getDeviceId();
+  if (deviceId) {
+    requestConfig.headers['X-Device-Id'] = deviceId;
   }
   return requestConfig;
 });

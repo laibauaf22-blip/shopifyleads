@@ -354,6 +354,21 @@ const config = {
   guestPreviewSearchesPerHour: parseInt(process.env.GUEST_PREVIEW_SEARCHES_PER_HOUR, 10) || 5,
   guestPreviewSearchesPerHourPerIp: parseInt(process.env.GUEST_PREVIEW_SEARCHES_PER_HOUR_PER_IP, 10) || 12,
 
+  // --- One-time free leads per visitor (guestLimitService.js) ---
+  // A logged-out visitor's free allowance is remembered PERMANENTLY in the
+  // database against: their guest cookie, a device id (localStorage) and
+  // their IP address. If ANY of the three has already used the free leads,
+  // the visitor is sent to the "contact sales" form — so refreshing, clearing
+  // cookies or opening a private window does not give a second free claim.
+  // Set GUEST_IP_LIMIT_ENABLED=false to stop counting by IP (e.g. if many real
+  // users share one office / mobile-carrier IP and get blocked by mistake).
+  guestIpLimitEnabled: String(process.env.GUEST_IP_LIMIT_ENABLED ?? 'true').toLowerCase() !== 'false',
+
+  // How many reverse proxies sit in front of this server (Heroku router = 1,
+  // Cloudflare + Heroku = 2). Needed so req.ip is the VISITOR's IP and not the
+  // proxy's. Set TRUST_PROXY=0 if the server is exposed directly.
+  trustProxy: Number.isFinite(parseInt(process.env.TRUST_PROXY, 10)) ? parseInt(process.env.TRUST_PROXY, 10) : 1,
+
   // --- DB size monitor (auto-export + auto-clear) ---
   // Runs on an interval (see services/dbMonitorService.js) and only ever
   // looks at the `leads` table's row COUNT, never its content directly.

@@ -437,9 +437,10 @@ async function runScrapeJobInner(jobId) {
             const currentJob = jobManager.getJob(jobId);
             if (currentJob?.guestId && currentJob.guestPreview) {
               // Free preview (industry pages): keep ONLY leads that have a real
-              // phone AND a real email, up to effectiveLimit (3). No await
-              // between the check and the add, so concurrent candidates can't
-              // overshoot the limit. Never saved to the DB / Google Sheet.
+              // phone AND a real email, up to effectiveLimit (3). Every accepted
+              // lead is also recorded against the visitor's PERMANENT free
+              // allowance (cookie / device / IP) so a refresh can't claim again.
+              // Never saved to the DB / Google Sheet.
               const domain = normalizeDomain(store.websiteUrl);
               const previewLimit = currentJob.effectiveLimit || 3;
               if (
@@ -447,10 +448,21 @@ async function runScrapeJobInner(jobId) {
                 isPreviewQualifyingLead(store) &&
                 !currentJob.uniqueDomainsSeen.has(domain)
               ) {
+                // Reserve the domain BEFORE the await so two concurrent
+                // candidates for the same store can't both be counted.
                 currentJob.uniqueDomainsSeen.add(domain);
-                rawResults.push(store);
-                jobManager.addResult(jobId, store);
-                if (currentJob.uniqueDomainsSeen.size >= previewLimit) {
+                const usageResult = await guestLimitService.incrementGuestUsage(
+                  currentJob.guestId,
+                  currentJob.guestKeys
+                );
+                if (usageResult.accepted) {
+                  rawResults.push(store);
+                  jobManager.addResult(jobId, store);
+                  if (usageResult.limitReached || currentJob.uniqueDomainsSeen.size >= previewLimit) {
+                    jobManager.updateJob(jobId, { guestLimitReached: true });
+                  }
+                } else {
+                  currentJob.uniqueDomainsSeen.delete(domain);
                   jobManager.updateJob(jobId, { guestLimitReached: true });
                 }
               }
@@ -474,7 +486,7 @@ async function runScrapeJobInner(jobId) {
                 // moment, only as many as there is real remaining room
                 // will ever get accepted:true — this is what keeps a
                 // guest from ever ending up with an 11th counted store.
-                const usageResult = await guestLimitService.incrementGuestUsage(currentJob.guestId);
+                const usageResult = await guestLimitService.incrementGuestUsage(currentJob.guestId, currentJob.guestKeys);
 
                 if (usageResult.accepted) {
                   currentJob.uniqueDomainsSeen.add(domain);
