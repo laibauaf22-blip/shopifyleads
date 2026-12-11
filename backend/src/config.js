@@ -23,6 +23,18 @@ function boundedInt(rawValue, fallback, { min, max } = {}) {
   return value;
 }
 
+// Cleans a Gemini model name from .env. Guards against the common copy-paste
+// mistake "GEMINI_MODEL=GEMINI_MODEL=gemini-3.1-flash-lite" (the key repeated
+// inside the value) and stray quotes/spaces, so a typo in .env can't silently
+// send requests to a model name that doesn't exist.
+function cleanModelName(rawValue) {
+  return String(rawValue || '')
+    .trim()
+    .replace(/^(GEMINI_MODEL\s*=\s*)+/i, '')
+    .replace(/^["']|["']$/g, '')
+    .trim();
+}
+
 const config = {
   port: parseInt(process.env.PORT || '5000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -493,6 +505,52 @@ const config = {
   // in via the env var.
   allowBestGuessPhoneCountry: (process.env.ALLOW_BEST_GUESS_PHONE_COUNTRY || 'false') === 'true',
 
+  // --- AI lead enrichment (Phase 0: config only) ---
+  // When a Mature lead (phone + email) is found, it is later sent for
+  // enrichment: address, public socials, owner, public employees, site
+  // drawbacks and improvement ideas. Libraries handle what they can do
+  // accurately; Gemini handles the rest. Everything below is OFF-safe: if
+  // GEMINI_API_KEY is empty, isAiEnrichmentEnabled() returns false and the
+  // scraper behaves exactly as before.
+  // Only 'gemini' is supported right now; the switch exists so another
+  // provider can be added later without touching the callers.
+  aiProvider: String(process.env.AI_PROVIDER || 'gemini').trim().toLowerCase(),
+  // NEVER log or return this value to the frontend.
+  geminiApiKey: String(process.env.GEMINI_API_KEY || '').trim(),
+  geminiModel: cleanModelName(process.env.GEMINI_MODEL) || 'gemini-3.1-flash-lite',
+  // Master switch. Set ENRICHMENT_ENABLED=false to pause all AI calls
+  // (e.g. to save credits) without removing the API key.
+  enrichmentEnabled: String(process.env.ENRICHMENT_ENABLED ?? 'true').toLowerCase() !== 'false',
+  // How many leads are enriched at the same time across the whole app.
+  // Clamped to 1-3 so a bad env value can't flood the API or the dyno.
+  enrichmentConcurrency: boundedInt(process.env.ENRICHMENT_CONCURRENCY, 1, { min: 1, max: 3 }),
+  // Max time for one lead's enrichment before it is marked failed.
+  enrichmentTimeoutMs: boundedInt(process.env.ENRICHMENT_TIMEOUT_MS, 60000, { min: 10000, max: 180000 }),
+  // Retries for a failed lead (429 / network errors).
+  enrichmentMaxRetries: boundedInt(process.env.ENRICHMENT_MAX_RETRIES, 2, { min: 0, max: 5 }),
+  // Cost guard: max leads enriched per day (0 = no AI calls at all).
+  enrichmentDailyLimit: boundedInt(process.env.ENRICHMENT_DAILY_LIMIT, 500, { min: 0, max: 100000 }),
+  // Optional: double-check a found address with OpenStreetMap Nominatim
+  // (free, max 1 request/second). Off by default; set
+  // ADDRESS_GEOCODE_ENABLED=true to turn on. See enrichment/siteSignals.js.
+  addressGeocodeEnabled: String(process.env.ADDRESS_GEOCODE_ENABLED || 'false').toLowerCase() === 'true',
+
+  // --- Store intel (Phase 9) ---
+  // Read the store's own public product list (/products.json): product count,
+  // average price, top categories, best sellers. Free, no API. Set
+  // CATALOG_ENABLED=false to skip it.
+  catalogEnabled: String(process.env.CATALOG_ENABLED ?? 'true').toLowerCase() !== 'false',
+  // Optional paid APIs. Each is OFF while its key is empty. NEVER log these
+  // or send them to the browser.
+  // Decision makers' work emails (https://hunter.io).
+  hunterApiKey: String(process.env.HUNTER_API_KEY || '').trim(),
+  // Monthly visits + estimated revenue (https://storeleads.app).
+  storeLeadsApiKey: String(process.env.STORELEADS_API_KEY || '').trim(),
+  // Store Leads reports sales in cents; set false if your account returns dollars.
+  storeLeadsSalesInCents: String(process.env.STORELEADS_SALES_IN_CENTS ?? 'true').toLowerCase() !== 'false',
+  // Monthly visits only (https://www.similarweb.com), used if Store Leads has no answer.
+  similarWebApiKey: String(process.env.SIMILARWEB_API_KEY || '').trim(),
+
   userAgents: [
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
@@ -530,6 +588,18 @@ export function isAllowedEmail(email) {
 export function isAdminEmail(email) {
   if (!email) return false;
   return config.adminEmails.includes(String(email).trim().toLowerCase());
+}
+
+// True only when AI enrichment can actually run: switched on, provider is
+// supported, and an API key is present. Every enrichment caller checks this
+// first, so a missing key simply means "no enrichment", never a crash.
+export function isAiEnrichmentEnabled() {
+  return (
+    config.enrichmentEnabled &&
+    config.aiProvider === 'gemini' &&
+    !!config.geminiApiKey &&
+    config.enrichmentDailyLimit > 0
+  );
 }
 
 export default config;

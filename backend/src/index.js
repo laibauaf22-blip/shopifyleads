@@ -14,12 +14,19 @@ import adminRoutes from './routes/admin.js';
 import trackRoutes from './routes/track.js';
 import queuedSearchRoutes from './routes/queuedSearches.js';
 import contactRoutes from './routes/contact.js';
+import leadsRoutes from './routes/leads.js';
 import { closeBrowser } from './services/browserPool.js';
 import { initSocket } from './services/socketService.js';
 import { startDbMonitor } from './services/dbMonitorService.js';
 import { startMemoryGuard } from './services/memoryGuard.js';
 import { reconcileStaleJobs, startStaleJobReaper } from './services/jobReconciliationService.js';
 import { startQueuedSearchScheduler } from './services/queuedSearchService.js';
+import { logAiStatus } from './services/ai/aiClient.js';
+import {
+  startEnrichmentRunner,
+  startEnrichmentEventBridge,
+  stopEnrichmentRunner,
+} from './services/enrichment/enrichmentQueue.js';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -97,6 +104,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/track', trackRoutes);
 app.use('/api/queued-searches', queuedSearchRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/leads', leadsRoutes);
 
 // Serve the built React app (frontend/dist) from this same server so
 // frontend + backend run as ONE Heroku dyno / ONE deploy. Any request that
@@ -179,6 +187,7 @@ if (!process.env.VERCEL) {
   server.listen(config.port, () => {
     logger.info(`Shopify Leads Scraper backend running on http://localhost:${config.port}`);
     logger.info(`Health check: http://localhost:${config.port}/api/health`);
+    logAiStatus();
   });
 
   // Real-time RAM Monitoring Logger (Triggers every 3 seconds)
@@ -216,9 +225,17 @@ if (!process.env.VERCEL) {
   // only, same reasoning as the monitors above.
   startQueuedSearchScheduler();
 
+  // AI lead enrichment queue (Phase 5): picks up Mature leads waiting for
+  // enrichment and runs them in the background. Does nothing when AI
+  // enrichment is OFF. The bridge forwards 'lead:enriched' events that the
+  // worker dyno publishes through Redis to the browsers connected here.
+  startEnrichmentRunner({ role: 'web' });
+  startEnrichmentEventBridge();
+
   async function shutdown(signal) {
     logger.info(`${signal} received. Shutting down gracefully...`);
     server.close(() => logger.info('HTTP server closed.'));
+    stopEnrichmentRunner();
     await closeBrowser();
     process.exit(0);
   }

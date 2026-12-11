@@ -9,9 +9,14 @@
     "dev": "nodemon --exec \"node --max-old-space-size=160\" src/index.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "ai:test": "node scripts/testGemini.js",
+    "signals:test": "node scripts/testSiteSignals.js",
+    "research:test": "node scripts/testGeminiResearch.js",
+    "enrich:test": "node scripts/testEnrichment.js"
   },
   "dependencies": {
+    "@google/genai": "3.6.1",
     "@prisma/client": "^5.20.0",
     "@sparticuz/chromium": "^123.0.1",
     "axios": "^1.7.7",
@@ -49,6 +54,6 @@
     "nodemon": "^3.1.7"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   }
 }

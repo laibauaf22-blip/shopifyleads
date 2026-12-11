@@ -75,6 +75,7 @@ model Lead {
   websiteDomain String?
   job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
   user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrichment    LeadEnrichment?
 
   @@unique([jobId, websiteDomain])
   @@index([userId])
@@ -357,4 +358,58 @@ model QueuedSearch {
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@map("queued_searches")
+}
+
+// AI / library enrichment for a Mature lead (phone + email). One row per lead,
+// created as "pending" the moment the lead is saved, then filled in by the
+// enrichment pipeline. Deleted automatically with its lead (onDelete: Cascade),
+// so the DB monitor's auto-clear of `leads` also clears these rows.
+//
+// Every JSON field stores facts WITH their source URL, so the UI can show
+// where each piece of data came from (authenticity rule). Shapes:
+//   address        { formatted, street, city, region, postalCode, country, source, verified }
+//   companySocials { linkedin, instagram, facebook, tiktok, x, youtube } -> each { url, source, verified }
+//   owner          { name, title, linkedin, instagram, facebook, sources: [] }
+//   employees      [ { name, title, profileUrl, source } ]
+//   siteAudit      raw library signals (pixels, apps, SEO checks, speed...)
+//   drawbacks      [ { issue, evidence, source } ]
+//   improvements   [ { idea, forDrawback } ]
+//   sources        [ url, ... ]  every URL used for this lead
+model LeadEnrichment {
+  id             String    @id @default(uuid())
+  leadId         String    @unique
+  // Copied from the lead so a domain enriched recently can be reused
+  // instead of paying for Gemini/Serper again.
+  websiteDomain  String?
+  // pending | running | done | partial | failed | skipped
+  status         String    @default("pending")
+  attempts       Int       @default(0)
+  error          String?
+  address        Json?
+  companySocials Json?
+  owner          Json?
+  employees      Json?
+  siteAudit      Json?
+  drawbacks      Json?
+  improvements   Json?
+  sources        Json?
+  // Store intel (Phase 9)
+  techStack      Json?
+  catalog        Json?
+  traffic        Json?
+  contacts       Json?
+  // 0-100, set by the verifier (Phase 4).
+  confidence     Int?
+  aiModel        String?
+  tokensUsed     Int?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  lead           Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([websiteDomain])
+  @@index([createdAt])
+  @@map("lead_enrichments")
 }

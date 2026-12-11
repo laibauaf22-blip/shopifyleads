@@ -88,9 +88,37 @@ export function broadcastStatus(jobId, job) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// AI lead enrichment (Phase 5)
+// ---------------------------------------------------------------------------
+
+/** True once initSocket() has run in THIS process (web dyno only). */
+export function isSocketReady() {
+  return !!io;
+}
+
+/**
+ * Sends a lead enrichment event ('lead:enriching' / 'lead:enriched') to the
+ * browsers watching that lead's job (they already joined the jobId room via
+ * 'job:join'). Returns true if this process has socket.io and sent it, false
+ * if not (worker dyno / Vercel) — the caller (enrichmentQueue.js) then
+ * publishes the event through Redis so the web dyno can forward it.
+ */
+export function broadcastLeadEvent(event, payload) {
+  if (!io) return false;
+  if (payload && payload.jobId) {
+    io.to(payload.jobId).emit(event, payload);
+  } else {
+    io.emit(event, payload);
+  }
+  return true;
+}
+
 export default {
   initSocket,
   broadcastProgress,
   broadcastResult,
   broadcastStatus,
+  isSocketReady,
+  broadcastLeadEvent,
 };

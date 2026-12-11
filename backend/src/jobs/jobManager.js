@@ -319,6 +319,8 @@ export function createJob({
   productType,
   customQuery,
   rawQuery,
+  leadFocus,
+  targetLeads,
   countryIso2,
   userId,
   userEmail,
@@ -363,6 +365,14 @@ export function createJob({
     // Full user-edited search query (Google / Custom Query sources only).
     // '' = use the auto-built query. See searchService.buildQuery().
     rawQuery: rawQuery || '',
+    // Custom Query lead type ('phone' | 'email' | 'mature') and requested
+    // lead count — see services/leadFocusService.js. Both null for every
+    // other source / older jobs, which then run exactly as before.
+    leadFocus: leadFocus || null,
+    targetLeads: typeof targetLeads === 'number' && targetLeads > 0 ? targetLeads : null,
+    // Flipped to true once `targetLeads` matching leads were found —
+    // scrapeOrchestrator.js stops picking up new candidate URLs after that.
+    targetReached: false,
     countryIso2: countryIso2 || '',
     // Who ran this search, if they were logged in (null for guests). Used
     // by sheetsService.js to tag each Google Sheet block with the user's

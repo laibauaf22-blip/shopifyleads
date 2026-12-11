@@ -623,7 +623,7 @@ export default function LeadsPage() {
                       <ExportButton jobId={jobId} disabled={results.length === 0} />
                     </div>
 
-                    <ResultsTable results={results} limit={PREVIEW_ROWS} />
+                    <ResultsTable results={results} limit={PREVIEW_ROWS} jobId={jobId} />
 
                     {results.length > PREVIEW_ROWS && (
                       <div className="show-more-row">
@@ -651,6 +651,7 @@ export default function LeadsPage() {
         results={results}
         status={jobId ? status : null}
         progress={progress}
+        jobId={jobId}
       />
 
       <ConfirmModal

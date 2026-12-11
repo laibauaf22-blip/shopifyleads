@@ -9,6 +9,8 @@ import { SHOPIFY_NICHES, SHOPIFY_NICHE_CATEGORIES } from '../data/shopifyNiches.
 // 3-country Google-search list). "Search by Google" (standard mode) keeps
 // using CountrySelect's default (data/countries.js).
 import { CATALOG_COUNTRIES } from '../data/catalogCountries.js';
+import { LEAD_COUNT_PRESETS, MAX_TARGET_LEADS } from '../data/leadTypes.js';
+import './leadType.css';
 import './guestPreview.css';
 import './guidedForm.css';
 
@@ -66,9 +68,19 @@ export default function SearchForm({
   // collapsed "Advanced" section. Same state/validation/submit as the classic form.
   guided = false,
   examples = [],
+  // Custom Query page only: the chosen section ('phone' | 'email' | 'mature',
+  // see data/leadTypes.js). When set, the form also asks "How many leads do
+  // you need?" and sends leadFocus + targetLeads with the search.
+  leadFocus = null,
 }) {
   const isCustomQuery = mode === 'custom_query';
   const init = initialValues || {};
+
+  // --- Requested number of leads (Custom Query sections only) ---
+  const [targetLeads, setTargetLeads] = useState(String(init.targetLeads || LEAD_COUNT_PRESETS[0]));
+  const parsedTarget = parseInt(targetLeads, 10);
+  const targetValid =
+    !leadFocus || (Number.isFinite(parsedTarget) && parsedTarget >= 1 && parsedTarget <= MAX_TARGET_LEADS);
 
   // Defaults to "google" like before, unless the page told us to open on
   // "shopify_catalog" instead (e.g. arrived via the bottom CTA banner).
@@ -151,7 +163,7 @@ export default function SearchForm({
     if (!countryCode.trim()) return;
 
     if (isCustomQuery) {
-      if (!trimmedQuery) return;
+      if (!trimmedQuery || !targetValid) return;
       onSubmit({
         source: 'custom_query',
         customQuery: trimmedQuery,
@@ -160,6 +172,7 @@ export default function SearchForm({
         countryName: countryName.trim(),
         zipCode: town.trim(),
         zipCodes,
+        ...(leadFocus ? { leadFocus, targetLeads: parsedTarget } : {}),
       });
       return;
     }
@@ -225,7 +238,7 @@ export default function SearchForm({
   };
 
   const submitDisabled = isCustomQuery
-    ? disabled || !countryCode.trim() || !trimmedQuery
+    ? disabled || !countryCode.trim() || !trimmedQuery || !targetValid
     : disabled || !countryCode.trim() || (source === 'shopify_catalog' && !effectiveNiche);
 
   // ---------------------------------------------------------------------
@@ -505,6 +518,69 @@ export default function SearchForm({
 
   return (
     <form className="search-form" onSubmit={handleSubmit}>
+      {isCustomQuery && leadFocus && (
+        <div className={`lt-count lt-count-${leadFocus}`}>
+          <label htmlFor="targetLeads">How many leads do you need?</label>
+          <div className="lt-count-row">
+            {LEAD_COUNT_PRESETS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={`lt-count-chip${parsedTarget === n ? ' lt-count-chip-on' : ''}`}
+                onClick={() => setTargetLeads(String(n))}
+                disabled={disabled}
+                aria-pressed={parsedTarget === n}
+              >
+                {n}
+              </button>
+            ))}
+            <span className="lt-count-or" aria-hidden="true">or</span>
+            <div className={`lt-stepper${targetValid ? '' : ' lt-stepper-invalid'}`}>
+              <button
+                type="button"
+                className="lt-stepper-btn"
+                onClick={() => setTargetLeads(String(Math.max(1, (parsedTarget || 1) - 1)))}
+                disabled={disabled || !(parsedTarget > 1)}
+                aria-label="One lead less"
+              >
+                −
+              </button>
+              <input
+                id="targetLeads"
+                className="lt-stepper-input"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={3}
+                value={targetLeads}
+                onChange={(e) => setTargetLeads(e.target.value.replace(/[^0-9]/g, ''))}
+                onBlur={() => {
+                  if (!targetLeads) setTargetLeads(String(LEAD_COUNT_PRESETS[0]));
+                  else if (parsedTarget > MAX_TARGET_LEADS) setTargetLeads(String(MAX_TARGET_LEADS));
+                }}
+                disabled={disabled}
+                aria-describedby="targetLeadsHint"
+              />
+              <span className="lt-stepper-unit">leads</span>
+              <button
+                type="button"
+                className="lt-stepper-btn"
+                onClick={() => setTargetLeads(String(Math.min(MAX_TARGET_LEADS, (parsedTarget || 0) + 1)))}
+                disabled={disabled || parsedTarget >= MAX_TARGET_LEADS}
+                aria-label="One lead more"
+              >
+                +
+              </button>
+            </div>
+          </div>
+          <p id="targetLeadsHint" className={`field-hint${targetValid ? '' : ' field-hint-warn'}`}>
+            {targetValid
+              ? `We stop as soon as ${parsedTarget} matching lead${parsedTarget === 1 ? ' is' : 's are'} found.`
+              : `Enter a number from 1 to ${MAX_TARGET_LEADS}.`}
+          </p>
+        </div>
+      )}
+
       {!isCustomQuery && (
         <div className="source-toggle" role="tablist" aria-label="Search via">
           <button
@@ -539,7 +615,7 @@ export default function SearchForm({
         <div className="field">
           {isCustomQuery ? (
             <>
-              <label htmlFor="customQuery">Search query</label>
+              <label htmlFor="customQuery">{leadFocus ? 'What kind of business?' : 'Search query'}</label>
               <input
                 id="customQuery"
                 type="text"
@@ -547,12 +623,12 @@ export default function SearchForm({
                 onChange={(e) => {
                   setQuery(e.target.value);
                 }}
-                placeholder='e.g. "dentist", "law firm", "coffee shop"'
+                placeholder='e.g. "dentist", "law firm", "real estate agent", "coffee shop"'
                 disabled={disabled}
                 maxLength={150}
               />
               <p className="field-hint">
-                Not limited to Shopify stores — this searches Google for whatever you type, scoped to the
+                Any kind of business, not only Shopify stores. We search Google for exactly what you type, in the
                 country/town below.
               </p>
             </>

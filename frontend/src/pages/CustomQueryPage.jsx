@@ -18,6 +18,8 @@ import ExportButton from '../components/ExportButton.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SampleLeadsOffer from '../components/SampleLeadsOffer.jsx';
 import IndustryContent from '../components/IndustryContent.jsx';
+import LeadTypePicker, { LeadTypeIcon } from '../components/LeadTypePicker.jsx';
+import { getLeadType } from '../data/leadTypes.js';
 import { startScrape, getProgress, getResults, cancelScrape, getGuestUsage } from '../api';
 import { getToken } from '../utils/auth.js';
 import { getSocket, joinJobRoom, leaveJobRoom, disconnectSocket } from '../socket';
@@ -49,9 +51,19 @@ const PREVIEW_ROWS = 10;
 // to type where.
 const CUSTOM_QUERY_HELP_STEPS = [
   {
+    label: 'Lead type',
+    description:
+      'First pick a section: Leads for calling (every lead has a phone number), Leads for email marketing (every lead has an email) or Mature leads (every lead has both). All data is still shown for every lead.',
+  },
+  {
+    label: 'How many leads',
+    description:
+      'Choose how many leads you need. The search stops as soon as that many matching leads are found.',
+  },
+  {
     label: 'Search query',
     description:
-      'Type what you\'re looking for, e.g. "dentist", "law firm", "coffee shop". This isn\'t limited to Shopify stores; it searches Google for exactly what you type.',
+      'Type the kind of business you want, e.g. "dentist", "law firm", "coffee shop". Any business works, not only Shopify stores; it searches Google for exactly what you type.',
   },
   {
     label: 'Country',
@@ -109,6 +121,12 @@ export default function CustomQueryPage({ industry = null }) {
   const [showLoginGate, setShowLoginGate] = useState(false);
   const [showHelpGuide, setShowHelpGuide] = useState(false);
   const [guestInfo, setGuestInfo] = useState(null);
+  // Custom Query section chosen on the first screen: 'phone' (calling),
+  // 'email' (email marketing) or 'mature' (phone + email). Not used on the
+  // industry pages (/dentist-leads etc.), which keep their own guided form.
+  const [leadFocus, setLeadFocus] = useState(null);
+  const [targetLeads, setTargetLeads] = useState(null);
+  const leadType = getLeadType(leadFocus);
   // Free guest preview: on the industry pages (/dentist-leads etc.) a logged-out
   // visitor can run ONE search for a country + niche and sees up to 3 sample
   // leads (phone + email). Town / ZIP / export stay locked and open the "Contact
@@ -136,6 +154,10 @@ export default function CustomQueryPage({ industry = null }) {
   }, [results]);
 
   const isActive = ACTIVE_STATUSES.includes(status);
+  // First screen of /custom-query: the three lead-type sections. Skipped on
+  // industry pages and whenever a job is already on screen (e.g. resumed
+  // after a refresh).
+  const showPicker = !industry && !leadFocus && !jobId;
 
   const cleanupSocket = () => {
     if (jobIdRef.current) leaveJobRoom(jobIdRef.current);
@@ -222,6 +244,8 @@ export default function CustomQueryPage({ industry = null }) {
         setJobId(savedJobId);
         setStatus(progressData.status);
         setProgress(progressData.progress);
+        if (progressData.leadFocus) setLeadFocus(progressData.leadFocus);
+        if (progressData.targetLeads) setTargetLeads(progressData.targetLeads);
 
         const resultsData = await getResults(savedJobId);
         if (stale) return;
@@ -281,6 +305,7 @@ export default function CustomQueryPage({ industry = null }) {
     setProgress({});
     setShowAllLeads(false);
     setNeedsRefresh(false);
+    setTargetLeads(formValues.targetLeads || null);
     try {
       const { jobId: newJobId, status: newStatus } = await startScrape(formValues);
       jobIdRef.current = newJobId;
@@ -318,6 +343,8 @@ export default function CustomQueryPage({ industry = null }) {
             setJobId(activeJobId);
             setStatus(progressData.status);
             setProgress(progressData.progress);
+            if (progressData.leadFocus) setLeadFocus(progressData.leadFocus);
+            setTargetLeads(progressData.targetLeads || null);
             setResults(resultsData.results || []);
             if (ACTIVE_STATUSES.includes(progressData.status)) {
               joinJobRoom(activeJobId);
@@ -475,22 +502,50 @@ export default function CustomQueryPage({ industry = null }) {
               {industry ? (
                 <h1 className="industry-h1">{industry.name} Lead List: Phone &amp; Email by City or ZIP</h1>
               ) : (
-                <h2>Custom Query</h2>
+                <h2>{leadType ? leadType.formTitle : 'Custom Query'}</h2>
               )}
               <HelpGuideTrigger onClick={() => setShowHelpGuide(true)} label="How to fill in this form" />
             </div>
             <p>
               {industry
                 ? `${industry.tagline} Pick a country, add a town or ZIP codes, and export the leads to Excel.`
-                : 'Search Google for anything you type, not limited to Shopify stores. Enter a query, country, and town, and get matching leads.'}
+                : leadType
+                  ? 'Any kind of business, not only Shopify stores. Choose how many leads you need, what kind of business, and where.'
+                  : 'Leads for any kind of business, not only Shopify stores. First choose what you need the leads for.'}
             </p>
           </Reveal>
 
           <Reveal delay={0.12} duration={0.6} y={36}>
             <div className="gen-card">
               <div className="gen-card-inner">
+                {showPicker ? (
+                  <LeadTypePicker onSelect={setLeadFocus} />
+                ) : (
+                <>
+                {leadType && (
+                  <div className={`lt-banner lt-banner-${leadType.focus}`}>
+                    <span className="lt-card-icon">
+                      <LeadTypeIcon focus={leadType.focus} />
+                    </span>
+                    <div className="lt-banner-text">
+                      <h3>{leadType.title}</h3>
+                      <p>{leadType.formIntro}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className="lt-banner-change"
+                      onClick={() => setLeadFocus(null)}
+                      disabled={!!jobId}
+                      title={jobId ? 'Refresh the page to choose another lead type' : undefined}
+                    >
+                      Change type
+                    </button>
+                  </div>
+                )}
                 <SearchForm
+                  key={leadFocus || 'default'}
                   mode="custom_query"
+                  leadFocus={industry ? null : leadFocus}
                   initialValues={rerunValues}
                   onSubmit={handleStart}
                   disabled={isActive || needsRefresh}
@@ -500,6 +555,8 @@ export default function CustomQueryPage({ industry = null }) {
                   examples={industry ? [industry.keyword] : []}
                   onLockedFeature={(feature) => openSales('feature', feature)}
                 />
+                </>
+                )}
 
                 {!getToken() && !isGuestPreview && (
                   <div className="guest-usage-hint">
@@ -511,7 +568,13 @@ export default function CustomQueryPage({ industry = null }) {
 
                 {jobId && (
                   <>
-                    <ProgressBar status={status} progress={progress} resultsCount={results.length} />
+                    <ProgressBar
+                      status={status}
+                      progress={progress}
+                      resultsCount={results.length}
+                      targetLeads={targetLeads}
+                      unitLabel={leadFocus ? 'leads' : undefined}
+                    />
 
                     {needsRefresh && <RefreshBanner onRefreshClick={handleRefreshClick} />}
 
@@ -530,7 +593,7 @@ export default function CustomQueryPage({ industry = null }) {
                       )}
                     </div>
 
-                    <ResultsTable results={results} limit={PREVIEW_ROWS} />
+                    <ResultsTable results={results} limit={PREVIEW_ROWS} focus={leadFocus} jobId={jobId} />
 
                     {results.length > PREVIEW_ROWS && (
                       <div className="show-more-row">
@@ -561,6 +624,9 @@ export default function CustomQueryPage({ industry = null }) {
         results={results}
         status={jobId ? status : null}
         progress={progress}
+        focus={leadFocus}
+        targetLeads={targetLeads}
+        jobId={jobId}
       />
 
       <ConfirmModal
@@ -606,7 +672,7 @@ export default function CustomQueryPage({ industry = null }) {
       <HelpGuideModal
         open={showHelpGuide}
         title="How to fill in Custom Query"
-        intro="Search Google for anything you type, not limited to Shopify stores. Here's what each field does:"
+        intro="Get leads for any kind of business, not only Shopify stores. Here's what each step does:"
         steps={CUSTOM_QUERY_HELP_STEPS}
         onClose={() => setShowHelpGuide(false)}
       />

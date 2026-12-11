@@ -2,6 +2,19 @@ import prisma from '../prismaClient.js';
 import logger from '../utils/logger.js';
 import { normalizeDomain } from './dedupe.js';
 import guestPreviewLogService from './guestPreviewLogService.js';
+import { isMatureLead } from './leadFocusService.js';
+import { queueLeadForEnrichment } from './enrichment/enrichmentQueue.js';
+
+// Phase 5: a MATURE lead (real phone AND real email) is handed to the
+// enrichment queue the moment it is saved. Fire-and-forget on purpose —
+// enrichment must never slow down or break the scrape. Safe to call many
+// times for the same lead (the queue ignores repeats).
+function maybeEnrichLead(lead, store) {
+  if (!lead?.id || !isMatureLead(store)) return;
+  queueLeadForEnrichment(lead).catch((err) => {
+    logger.warn(`[enrichment] Could not queue lead ${lead.id}: ${err.message}`);
+  });
+}
 
 /**
  * Persists scrape jobs + their final leads to Postgres (via Prisma) so the
@@ -251,7 +264,7 @@ export async function saveLeadLive(job, store) {
   };
 
   try {
-    return await prisma.lead.upsert({
+    const saved = await prisma.lead.upsert({
       where: { jobId_websiteDomain: { jobId: job.id, websiteDomain } },
       create: {
         userId: job.userId,
@@ -262,6 +275,8 @@ export async function saveLeadLive(job, store) {
       },
       update: commonFields,
     });
+    maybeEnrichLead(saved, store);
+    return saved;
   } catch (err) {
     logger.warn(`[job ${job.id}] Live-save failed for ${store.websiteUrl}: ${err.message}`);
     return null;
@@ -351,6 +366,10 @@ export async function finalizeJobResults(job, finalStores, { status, error } = {
                 ...commonFields,
               },
               update: commonFields,
+            })
+            .then((lead) => {
+              maybeEnrichLead(lead, store);
+              return lead;
             })
             .catch((err) => {
               logger.warn(`[job ${job.id}] Failed to finalize lead for ${store.websiteUrl}: ${err.message}`);

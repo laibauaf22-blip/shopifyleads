@@ -1,0 +1,213 @@
+/* Custom Query lead-type sections (LeadTypePicker.jsx) + focus styling used
+   by CustomQueryPage.jsx, SearchForm.jsx and ResultsTable.jsx.
+   Sits on the dark .gen-card, same as guidedForm.css. */
+
+.lt-card-phone,
+.lt-banner-phone,
+.lt-count-phone { --lt-accent: #17b890; --lt-accent-soft: rgba(23, 184, 144, .14); }
+.lt-card-email,
+.lt-banner-email,
+.lt-count-email { --lt-accent: #4fa8ff; --lt-accent-soft: rgba(79, 168, 255, .14); }
+.lt-card-mature,
+.lt-banner-mature,
+.lt-count-mature { --lt-accent: #b9a6ff; --lt-accent-soft: rgba(139, 111, 239, .18); }
+
+/* ---------- Picker ---------- */
+.lt-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  text-align: left;
+  font: inherit;
+  color: #e6ecf5;
+  cursor: pointer;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(255, 255, 255, .1);
+  border-top: 3px solid var(--lt-accent);
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.lt-card:hover {
+  background: var(--lt-accent-soft);
+  border-color: var(--lt-accent);
+  transform: translateY(-2px);
+}
+.lt-card:focus-visible {
+  outline: 2px solid var(--lt-accent);
+  outline-offset: 3px;
+}
+
+.lt-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  color: var(--lt-accent);
+  background: var(--lt-accent-soft);
+}
+.lt-card-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; line-height: 1.25; color: #fff; }
+.lt-card-desc { font-size: 14px; line-height: 1.5; color: #9fadc0; }
+.lt-card-req {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lt-accent);
+}
+.lt-card-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ---------- Selected-section banner above the form ---------- */
+.lt-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: var(--lt-accent-soft);
+  border: 1px solid var(--lt-accent);
+}
+.lt-banner .lt-card-icon { width: 42px; height: 42px; flex: 0 0 auto; }
+.lt-banner-text { flex: 1 1 auto; min-width: 0; }
+.lt-banner-text h3 { font-size: 17px; color: #fff; margin: 0 0 2px; }
+.lt-banner-text p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #c8d2e0; }
+.lt-banner-change {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+.lt-banner-change:hover:not(:disabled) { background: rgba(255, 255, 255, .16); }
+.lt-banner-change:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- "How many leads?" field (SearchForm) ---------- */
+.lt-count {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(255, 255, 255, .1);
+}
+.lt-count label { font-weight: 700; color: #fff; }
+.lt-count-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lt-count-chip {
+  min-width: 56px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e6ecf5;
+  cursor: pointer;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.lt-count-chip:hover:not(:disabled) { border-color: var(--lt-accent); }
+.lt-count-chip-on { color: #0d1424; background: var(--lt-accent); border-color: var(--lt-accent); }
+.lt-count-chip:disabled { opacity: .55; cursor: not-allowed; }
+/* Custom number field: − [ 37 leads ] + (replaces the plain white input) */
+.lt-count-or { font-size: 13px; color: #8b9bb0; padding: 0 2px; }
+.lt-stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid rgba(255, 255, 255, .16);
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.lt-stepper:focus-within {
+  background: rgba(255, 255, 255, .08);
+  border-color: var(--lt-accent);
+  box-shadow: 0 0 0 4px var(--lt-accent-soft);
+}
+.lt-stepper-invalid { border-color: #f87171; }
+.lt-stepper-btn {
+  width: 38px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: #cdd6e6;
+  cursor: pointer;
+  border-radius: 999px;
+}
+.lt-stepper-btn:hover:not(:disabled) { color: var(--lt-accent); background: rgba(255, 255, 255, .06); }
+.lt-stepper-btn:focus-visible { outline: 2px solid var(--lt-accent); outline-offset: -2px; }
+.lt-stepper-btn:disabled { opacity: .35; cursor: not-allowed; }
+.lt-count .lt-stepper-input {
+  width: 3.2ch;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: right;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.lt-stepper-unit { padding-left: 5px; font-size: 13px; color: #9fadc0; }
+.lt-count .field-hint { margin: 0; }
+
+/* ---------- Results table focus column ---------- */
+.results-table th.col-focus { color: var(--lt-accent, #b9a6ff); }
+.results-table td.col-focus { font-weight: 600; }
+.results-table.focus-phone { --lt-accent: #17b890; }
+.results-table.focus-email { --lt-accent: #4fa8ff; }
+.results-table.focus-mature { --lt-accent: #8b6fef; }
+.results-table th.col-focus::after { content: ' ★'; font-size: .85em; }
+
+@media (max-width: 860px) {
+  .lt-picker { grid-template-columns: 1fr; }
+  .lt-card { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .lt-card-title { flex: 1 1 auto; }
+  .lt-card-desc,
+  .lt-card-req,
+  .lt-card-cta { flex-basis: 100%; }
+  .lt-card-cta { margin-top: 0; }
+}
+
+@media (max-width: 560px) {
+  .lt-banner { flex-wrap: wrap; }
+  .lt-banner-change { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-card { transition: none; }
+  .lt-card:hover { transform: none; }
+}

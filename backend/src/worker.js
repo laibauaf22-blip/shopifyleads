@@ -7,6 +7,8 @@ import queueService from './services/queueService.js';
 import { isRedisConfigured } from './services/redisClient.js';
 import { reconcileStaleJobs, startStaleJobReaper } from './services/jobReconciliationService.js';
 import { startMemoryGuard } from './services/memoryGuard.js';
+import { logAiStatus } from './services/ai/aiClient.js';
+import { startEnrichmentRunner, stopEnrichmentRunner } from './services/enrichment/enrichmentQueue.js';
 
 /**
  * Separate "worker" dyno (see Procfile: `worker: node src/worker.js`).
@@ -86,6 +88,7 @@ async function mainLoop() {
 async function shutdown(signal) {
   logger.info(`[worker] ${signal} received. Finishing in-flight work and shutting down...`);
   shuttingDown = true;
+  stopEnrichmentRunner();
   await closeBrowser();
   process.exit(0);
 }
@@ -129,6 +132,16 @@ if (!queueService.isEnabled()) {
   // showing old jobs as "Running" forever.
   reconcileStaleJobs().finally(() => {
     startStaleJobReaper();
+
+    // AI lead enrichment (Phase 5): the worker dyno also enriches Mature
+    // leads in the background (p-limit concurrency, retries, 30-day domain
+    // cache). This process has no socket.io server, so 'lead:enriched'
+    // events are published through Redis and the web dyno forwards them to
+    // the browsers (see startEnrichmentEventBridge in index.js). Does
+    // nothing when AI enrichment is OFF.
+    logAiStatus();
+    startEnrichmentRunner({ role: 'worker' });
+
     mainLoop();
   });
 }

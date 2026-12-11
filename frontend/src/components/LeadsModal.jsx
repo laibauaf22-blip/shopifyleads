@@ -23,7 +23,7 @@ const MIN_THUMB = 36;
 // go blank for a moment. Touching the DOM node directly bypasses React
 // entirely for this, so dragging stays smooth no matter how large the
 // results list gets.
-export default function LeadsModal({ open, onClose, results, status, progress }) {
+export default function LeadsModal({ open, onClose, results, status, progress, focus = null, targetLeads = null, jobId = null }) {
   const scrollRef = useRef(null);
   const trackRef = useRef(null);
   const thumbRef = useRef(null);
@@ -169,13 +169,13 @@ export default function LeadsModal({ open, onClose, results, status, progress })
 
         {status && (
           <div className="leads-modal-progress">
-            <ProgressBar status={status} progress={progress} resultsCount={results.length} />
+            <ProgressBar status={status} progress={progress} resultsCount={results.length} targetLeads={targetLeads} unitLabel={focus ? 'leads' : undefined} />
           </div>
         )}
 
         <div className="leads-modal-body">
           <div className="leads-modal-scroll" ref={scrollRef} onScroll={scheduleRecalc}>
-            <ResultsTable results={results} />
+            <ResultsTable results={results} focus={focus} jobId={jobId} />
           </div>
 
           <div className="leads-modal-trackwrap">

@@ -2,6 +2,7 @@ import { google } from 'googleapis';
 import config from '../config.js';
 import logger from '../utils/logger.js';
 import { buildSearchLabelParts } from '../utils/labelBuilder.js';
+import { ENRICHMENT_HEADERS, ENRICHMENT_COLUMNS, getEnrichmentExportMap, mapHasData, cellsForStore } from './enrichment/enrichmentExport.js';
 
 // Same column order as exportService.js's .xlsx export, so the sheet and
 // the downloaded file always look identical. "ZIP Code" and "Niche" are
@@ -29,6 +30,13 @@ const BAND_COLOR = { red: 0.973, green: 0.965, blue: 1.0 }; // --bg (#f7f5ff), a
 // values (full URLs, emails) are actually readable instead of getting
 // clipped to a sliver, which is what made the sheet hard to scan before.
 const COLUMN_WIDTHS = [200, 240, 150, 220, 150, 130, 120, 170];
+
+// Phase 8: header + widths of the AI insight columns (I onwards). They are written
+// ONLY by the on-demand export (exportJobResults) when the job has enriched
+// leads. The live rows and the auto "final results" block keep the 8 columns
+// above, because enrichment finishes after scraping.
+const ENRICHED_HEADER_ROW = [...HEADER_ROW, ...ENRICHMENT_HEADERS];
+const ENRICHED_COLUMN_WIDTHS = [...COLUMN_WIDTHS, ...ENRICHMENT_COLUMNS.map((c) => Math.round(c.width * 7))];
 
 // Bug fix: `new Date().toLocaleString()` (no args) renders in the SERVER's
 // timezone (UTC on Render/Vercel), not the user's — so a 3:00 PM PKT search
@@ -262,9 +270,9 @@ async function applyColumnLayout(spreadsheetId, tabName) {
   try {
     const sheets = getClient();
     const sheetId = await getSheetId(spreadsheetId, tabName);
-    const numCols = HEADER_ROW.length;
+    const numCols = ENRICHED_HEADER_ROW.length;
 
-    const widthRequests = COLUMN_WIDTHS.map((pixelSize, index) => ({
+    const widthRequests = ENRICHED_COLUMN_WIDTHS.map((pixelSize, index) => ({
       updateDimensionProperties: {
         range: { sheetId, dimension: 'COLUMNS', startIndex: index, endIndex: index + 1 },
         properties: { pixelSize },
@@ -351,7 +359,7 @@ async function appendRows(rows, spreadsheetId, tabName) {
     const sheets = getClient();
     const res = await sheets.spreadsheets.values.append({
       spreadsheetId,
-      range: `${tabName}!A:H`,
+      range: `${tabName}!A:AZ`,
       valueInputOption: 'USER_ENTERED',
       insertDataOption: 'INSERT_ROWS',
       requestBody: { values: rows },
@@ -379,12 +387,12 @@ async function appendRows(rows, spreadsheetId, tabName) {
 // bands it with alternating white/lavender rows — turning it into a clean
 // little "table" instead of plain unstyled cells. Left at 0 for
 // writeSearchHeader, which writes only the header before any leads exist.
-async function highlightMarkerRows(spreadsheetId, tabName, markerStartRow, markerEndRow, headerRowNumber, dataRowCount = 0) {
+async function highlightMarkerRows(spreadsheetId, tabName, markerStartRow, markerEndRow, headerRowNumber, dataRowCount = 0, columnCount = HEADER_ROW.length) {
   if (!markerStartRow || !markerEndRow || !headerRowNumber) return;
   try {
     const sheets = getClient();
     const sheetId = await getSheetId(spreadsheetId, tabName);
-    const numCols = HEADER_ROW.length;
+    const numCols = columnCount;
 
     const requests = [
       // Merge each marker row (the "User: ..." line, and the "Search: /
@@ -593,7 +601,8 @@ export async function appendLead(job, store) {
   );
 }
 
-function buildDataRows(job, rows) {
+function buildDataRows(job, rows, enrichmentMap = null) {
+  const withInsights = mapHasData(enrichmentMap);
   const countryLabel = [job.countryName, job.countryCode].filter(Boolean).join(' ');
   return rows.map((store) => {
     const phoneNumber = store.phoneNumberIsBestGuess
@@ -608,8 +617,15 @@ function buildDataRows(job, rows) {
       job.zipCode || 'Not specified',
       resolveZipValue(store),
       resolveNicheValue(job),
+      ...(withInsights ? insightCells(cellsForStore(enrichmentMap, store)) : []),
     ];
   });
+}
+
+// The 9 AI insight cells of one lead, in ENRICHMENT_COLUMNS order. Not
+// enriched -> 9 empty cells so every row keeps the same width.
+function insightCells(cells) {
+  return ENRICHMENT_COLUMNS.map((col) => (cells && cells[col.key] !== undefined ? cells[col.key] : ''));
 }
 
 /**
@@ -651,14 +667,19 @@ export async function exportJobResults(job, mode = 'numbers', targetSpreadsheetI
   // the shared default spreadsheet get that user's own named tab instead.
   const tabName = resolveTabName(job, !!targetSpreadsheetId);
 
-  const dataRows = buildDataRows(job, rowsToExport);
+  // Phase 8: add the AI insight columns when this job has enriched leads.
+  const enrichmentMap = await getEnrichmentExportMap(job.id);
+  const withInsights = mapHasData(enrichmentMap);
+  const headerRow = withInsights ? ENRICHED_HEADER_ROW : HEADER_ROW;
+
+  const dataRows = buildDataRows(job, rowsToExport, withInsights ? enrichmentMap : null);
 
   const userRow = buildUserLabelRow(job);
   const labelRows = [
     [], // blank spacer row
     ...(userRow ? [userRow] : []),
     [`Export (${modeLabel}): ${queryLabel} — ${timestamp}`],
-    HEADER_ROW,
+    headerRow,
   ];
 
   const res = await appendRows([...labelRows, ...dataRows], spreadsheetId, tabName);
@@ -670,7 +691,7 @@ export async function exportJobResults(job, mode = 'numbers', targetSpreadsheetI
   const startRow = parseStartRow(res?.data?.updates?.updatedRange);
   if (startRow) {
     const headerRowNumber = startRow + labelRows.length - 1;
-    await highlightMarkerRows(spreadsheetId, tabName, startRow + 1, headerRowNumber - 1, headerRowNumber, dataRows.length);
+    await highlightMarkerRows(spreadsheetId, tabName, startRow + 1, headerRowNumber - 1, headerRowNumber, dataRows.length, headerRow.length);
   }
 
   return { ok: true, rowCount: dataRows.length };

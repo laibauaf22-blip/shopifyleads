@@ -2,6 +2,7 @@ import config, { isVipEmail } from '../config.js';
 import jobManager from '../jobs/jobManager.js';
 import { runScrapeJob } from '../services/scrapeOrchestrator.js';
 import { buildExcelBuffer } from '../services/exportService.js';
+import { getEnrichmentExportMap } from '../services/enrichment/enrichmentExport.js';
 import sheetsService from '../services/sheetsService.js';
 import statsService from '../services/statsService.js';
 import logger from '../utils/logger.js';
@@ -11,6 +12,7 @@ import leadPersistenceService from '../services/leadPersistenceService.js';
 import guestLimitService from '../services/guestLimitService.js';
 import guestPreviewService from '../services/guestPreviewService.js';
 import queueService from '../services/queueService.js';
+import leadFocusService from '../services/leadFocusService.js';
 import { randomUUID } from 'crypto';
 
 const COUNTRY_CODE_REGEX = /^\+\d{1,4}$/;
@@ -154,6 +156,25 @@ export async function startScrape(req, res) {
 
     let pages = maxPages ? Math.max(parseInt(maxPages, 10) || 0, 1) : null;
 
+    // --- Custom Query lead type + requested lead count ---
+    // leadFocus: 'phone' (Leads for Calling) | 'email' (Leads for Email
+    // Marketing) | 'mature' (Mature Leads: phone AND email). targetLeads: how
+    // many leads the user asked for — scraping stops as soon as that many
+    // leads matching the focus are found. Only used by Custom Query jobs;
+    // every other source ignores both (null) and runs exactly as before.
+    let cleanLeadFocus = null;
+    let cleanTargetLeads = null;
+    if (cleanSource === 'custom_query') {
+      cleanLeadFocus = leadFocusService.cleanLeadFocus(req.body.leadFocus);
+      cleanTargetLeads = leadFocusService.cleanTargetLeads(req.body.targetLeads);
+      if (req.body.targetLeads !== undefined && req.body.targetLeads !== null && !cleanTargetLeads) {
+        return res.status(400).json({
+          error: `"targetLeads" must be a number between ${leadFocusService.MIN_TARGET_LEADS} and ${leadFocusService.MAX_TARGET_LEADS}.`,
+        });
+      }
+      if (cleanTargetLeads && !cleanLeadFocus) cleanLeadFocus = 'mature';
+    }
+
     // --- Guest 10-lead limit (see guestLimitService.js) ---
     // req.user is set by attachUser (undefined for guests). req.guestId is
     // always set by attachGuestIdentity (see routes/scrape.js) — stable
@@ -220,6 +241,23 @@ export async function startScrape(req, res) {
       }
     }
 
+    // Size the search to the requested lead count (logged-in Custom Query
+    // only — the guest preview above already has its own small page cap), so
+    // asking for 10 leads doesn't fetch 200 pages of search results.
+    if (!guestPreview && cleanTargetLeads && !pages) {
+      pages = leadFocusService.searchPagesForTarget(
+        cleanTargetLeads,
+        cleanLeadFocus,
+        config.autoPaginationSafetyCeiling,
+        cleanZipCodes.length
+      );
+    }
+    if (guestPreview) {
+      // Free preview keeps its own rules (3 leads with phone AND email).
+      cleanLeadFocus = null;
+      cleanTargetLeads = null;
+    }
+
     // --- One active search per user ---
     // Enforced HERE, on the server, against the database — not just by the
     // frontend disabling its button (which only ever covered ONE browser tab,
@@ -268,6 +306,8 @@ export async function startScrape(req, res) {
       productType: cleanProductType,
       customQuery: cleanCustomQuery,
       rawQuery: cleanRawQuery,
+      leadFocus: cleanLeadFocus,
+      targetLeads: cleanTargetLeads,
       userId: req.user?.id || null,
       userEmail: req.user?.email || null,
       userName: req.user?.name || null,
@@ -366,6 +406,9 @@ export async function getProgress(req, res) {
     countryCode: job.countryCode,
     countryName: job.countryName,
     zipCodes: job.zipCodes || [],
+    source: job.source,
+    leadFocus: job.leadFocus || null,
+    targetLeads: job.targetLeads || null,
     progress: job.progress,
     resultsCount: job.resultsCount,
     error: job.error,
@@ -418,13 +461,19 @@ export async function exportResults(req, res) {
           : ''
         : job.productType;
 
+    // Phase 8: AI insight columns (address, owner, socials, drawbacks, pitch
+    // points). Empty map -> the export is exactly as before.
+    const enrichmentMap = await getEnrichmentExportMap(job.id);
+
     const buffer = await buildExcelBuffer(
       job.results,
       {
+        enrichmentMap,
         countryName: job.countryName,
         countryCode: job.countryCode,
         town: job.zipCode,
         productType: nicheLabel,
+        leadFocus: job.leadFocus || null,
       },
       buildSheetTitle(job),
       cleanMode

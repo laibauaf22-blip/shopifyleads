@@ -9,7 +9,10 @@ const STATUS_LABELS = {
   cancelled: 'Cancelled',
 };
 
-export default function ProgressBar({ status, progress, resultsCount }) {
+// targetLeads (optional, Custom Query): the number of leads the user asked
+// for — shows "12 / 25 leads found" and fills the bar by leads found.
+// unitLabel (optional): word used in the count, defaults to "stores".
+export default function ProgressBar({ status, progress, resultsCount, targetLeads = null, unitLabel = 'stores' }) {
   const {
     searchPagesScraped,
     totalSearchPages,
@@ -21,12 +24,15 @@ export default function ProgressBar({ status, progress, resultsCount }) {
     totalZipCodes,
     completedZipCodes,
     zipProgress,
+    targetReached,
   } = progress || {};
 
   const isZipBatch = totalZipCodes > 0;
 
   const percent =
-    status === 'scraping' && totalToProcess > 0
+    status === 'scraping' && targetLeads
+      ? Math.min(100, Math.round(((resultsCount || 0) / targetLeads) * 100))
+      : status === 'scraping' && totalToProcess > 0
       ? Math.min(100, Math.round((storesProcessed / totalToProcess) * 100))
       : status === 'searching'
       ? isZipBatch
@@ -50,7 +56,9 @@ export default function ProgressBar({ status, progress, resultsCount }) {
     <div className="progress-panel">
       <div className="progress-header">
         <span className={`status-badge status-${status}`}>{STATUS_LABELS[status] || status}</span>
-        <span className="results-count">{resultsCount} stores found</span>
+        <span className="results-count">
+          {targetLeads ? `${resultsCount} / ${targetLeads} ${unitLabel} found` : `${resultsCount} ${unitLabel} found`}
+        </span>
       </div>
 
       <div className="progress-bar-track">
@@ -71,13 +79,22 @@ export default function ProgressBar({ status, progress, resultsCount }) {
             candidate URLs found
           </span>
         )}
-        {status === 'scraping' && (
+        {status === 'scraping' && targetReached && <span>All requested leads found, finishing up…</span>}
+        {status === 'scraping' && !targetReached && (
           <span>
-            Processed {storesProcessed || 0}/{totalToProcess || 0} stores
+            {targetLeads ? 'Checked' : 'Processed'} {storesProcessed || 0}/{totalToProcess || 0} {targetLeads ? 'websites' : 'stores'}
             {currentStoreUrl ? ` · currently: ${currentStoreUrl}` : ''}
           </span>
         )}
-        {status === 'completed' && <span>Scrape finished successfully.</span>}
+        {status === 'completed' && targetLeads && (resultsCount || 0) < targetLeads && (
+          <span>
+            Search finished with {resultsCount || 0} of the {targetLeads} leads you asked for. Try a broader query or
+            another town to find more.
+          </span>
+        )}
+        {status === 'completed' && !(targetLeads && (resultsCount || 0) < targetLeads) && (
+          <span>Scrape finished successfully.</span>
+        )}
         {status === 'failed' && <span>Something went wrong during scraping.</span>}
       </div>
 

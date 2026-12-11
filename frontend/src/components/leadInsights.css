@@ -1,0 +1,163 @@
+/* AI lead insights: "Insights" table column + detail drawer (Phase 7).
+   Chips/buttons carry their own solid colours so they read on both the light
+   and the dark-glass results tables. */
+
+/* --- table column --- */
+.results-table.has-insights th:nth-child(1), .results-table.has-insights td:nth-child(1) { width: 17%; }
+.results-table.has-insights th:nth-child(2), .results-table.has-insights td:nth-child(2) { width: 27%; }
+.results-table.has-insights th:nth-child(3), .results-table.has-insights td:nth-child(3) { width: 19%; }
+.results-table.has-insights th:nth-child(4), .results-table.has-insights td:nth-child(4) { width: 21%; }
+.results-table.has-insights th.col-insights, .results-table.has-insights td.col-insights { width: 16%; }
+.results-table.has-insights.has-zip th:nth-child(5), .results-table.has-insights.has-zip td:nth-child(5) { width: 8%; }
+
+.li-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: default;
+}
+button.li-badge { cursor: pointer; }
+button.li-badge:hover { filter: brightness(0.95); }
+.li-badge-pending { background: #eceaf7; color: #4b4a63; }
+.li-badge-running, .li-badge-retrying { background: #e3e9ff; color: #2c46b8; }
+.li-badge-done { background: #d9f6e8; color: #0b6b42; }
+.li-badge-partial { background: #fff0cf; color: #8a5a00; }
+.li-badge-failed { background: #fde0e0; color: #a12222; }
+.li-badge-skipped { background: #eceaf7; color: #4b4a63; }
+.li-badge .li-pct { opacity: 0.75; font-weight: 500; }
+
+.li-spin {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  animation: li-rot 0.8s linear infinite;
+}
+@keyframes li-rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .li-spin { animation: none; } }
+
+/* --- drawer --- */
+.li-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: rgba(15, 10, 40, 0.45);
+  display: flex;
+  justify-content: flex-end;
+}
+.li-drawer {
+  width: min(480px, 100%);
+  height: 100%;
+  background: #fff;
+  color: #150f2e;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -12px 0 40px rgba(15, 10, 40, 0.25);
+  animation: li-slide 0.2s ease-out;
+}
+@keyframes li-slide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .li-drawer { animation: none; } }
+
+.li-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #ece9f7;
+}
+.li-title { font-size: 1.05rem; font-weight: 700; overflow-wrap: anywhere; }
+.li-sub { font-size: 0.8rem; margin-top: 2px; }
+.li-close {
+  border: 0;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b7280;
+}
+.li-close:hover { color: #150f2e; }
+
+.li-body { flex: 1; overflow-y: auto; padding: 14px 20px 20px; }
+.li-drawer a { color: #3e7cff; text-decoration: none; overflow-wrap: anywhere; }
+.li-drawer a:hover { text-decoration: underline; }
+
+.li-statusrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.li-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.li-status-pending, .li-status-skipped { background: #eceaf7; color: #4b4a63; }
+.li-status-running { background: #e3e9ff; color: #2c46b8; }
+.li-status-done { background: #d9f6e8; color: #0b6b42; }
+.li-status-partial { background: #fff0cf; color: #8a5a00; }
+.li-status-failed { background: #fde0e0; color: #a12222; }
+
+.li-section { margin-top: 18px; }
+.li-section h4 {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7280;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.li-count { background: #f1eefc; color: #4b3fa8; border-radius: 999px; padding: 0 8px; font-size: 0.7rem; }
+.li-card { border: 1px solid #ece9f7; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.86rem; }
+.li-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.li-muted { color: #6b7280; }
+.li-evidence { font-size: 0.8rem; margin-top: 4px; }
+.li-src { margin-top: 6px; font-size: 0.76rem; color: #6b7280; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.li-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.84rem; }
+.li-link-item { display: inline-flex; align-items: center; gap: 6px; }
+.li-empty { color: #6b7280; font-style: italic; font-size: 0.85rem; margin: 0; }
+.li-note { font-size: 0.8rem; color: #8a5a00; background: #fff8e6; border-radius: 10px; padding: 8px 10px; margin: 6px 0 0; }
+.li-error { font-size: 0.82rem; color: #a12222; background: #fdecec; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.li-list { margin: 6px 0 0; padding-left: 18px; font-size: 0.78rem; color: #4b4a63; }
+.li-toggle { border: 0; background: transparent; color: #3e7cff; cursor: pointer; font-size: 0.8rem; padding: 0; }
+
+.li-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+.li-chip-green { background: #d9f6e8; color: #0b6b42; }
+.li-chip-amber { background: #fff0cf; color: #8a5a00; }
+.li-chip-red { background: #fde0e0; color: #a12222; }
+.li-chip-blue { background: #e3e9ff; color: #2c46b8; }
+.li-chip-grey { background: #eceaf7; color: #4b4a63; }
+
+.li-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid #ece9f7;
+  font-size: 0.74rem;
+}
+.li-rerun {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  background: #6d4aff;
+  color: #fff;
+  white-space: nowrap;
+}
+.li-rerun:disabled { opacity: 0.5; cursor: not-allowed; }

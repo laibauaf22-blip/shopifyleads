@@ -16,6 +16,7 @@ import leadPersistenceService from './leadPersistenceService.js';
 import guestLimitService from './guestLimitService.js';
 import { isPreviewQualifyingLead } from './guestPreviewService.js';
 import { normalizeDomain } from './dedupe.js';
+import { qualifiesForFocus, sortByFocus } from './leadFocusService.js';
 
 // Single, process-wide limiter for ALL store scrapes across EVERY job this
 // process runs — created once, here, at module load. This replaces the old
@@ -333,6 +334,9 @@ async function runScrapeJobInner(jobId) {
         // below for how a late arrival that would push past 10 is
         // discarded instead of counted.
         if (jobManager.getJob(jobId)?.guestLimitReached) return null;
+        // Custom Query: the user's requested number of leads is already
+        // found — don't scrape any further candidate URLs.
+        if (jobManager.getJob(jobId)?.targetReached) return null;
 
         // Instant no-op while memory is healthy. Only when the dyno is close to
         // its memory quota does this take a short, bounded breather (while the
@@ -506,6 +510,38 @@ async function runScrapeJobInner(jobId) {
               }
               // else: guestLimitReached already true — silently drop this
               // straggler result, same as the "lost the race" branch above.
+            } else if (currentJob?.targetLeads) {
+              // --- Custom Query: lead type + requested lead count ---
+              // Keep ONLY leads that fit the chosen section (calling = phone,
+              // email marketing = email, mature = phone AND email), and stop
+              // once exactly `targetLeads` different businesses were found.
+              // The kept lead still carries ALL its data (phone + email +
+              // website...). The check-and-add below has no await in between,
+              // so two concurrent candidates can never both take the last slot.
+              const domain = normalizeDomain(store.websiteUrl);
+              if (currentJob.uniqueDomainsSeen.has(domain)) {
+                // Another page of a business that's already counted — not a
+                // new lead. In ZIP-batch mode just add this ZIP to the kept one.
+                if (urlToZips && store.discoveryZips?.length) {
+                  const kept = rawResults.find((r) => normalizeDomain(r.websiteUrl) === domain);
+                  if (kept) {
+                    kept.discoveryZips = Array.from(new Set([...(kept.discoveryZips || []), ...store.discoveryZips]));
+                    if (!kept.discoveryZip) kept.discoveryZip = kept.discoveryZips[0] || null;
+                  }
+                }
+              } else if (!currentJob.targetReached && qualifiesForFocus(store, currentJob.leadFocus)) {
+                currentJob.uniqueDomainsSeen.add(domain);
+                rawResults.push(store);
+                jobManager.addResult(jobId, store);
+                liveSaveStore();
+                if (currentJob.uniqueDomainsSeen.size >= currentJob.targetLeads) {
+                  jobManager.updateJob(jobId, { targetReached: true });
+                  jobManager.updateProgress(jobId, { targetReached: true });
+                  logger.info(
+                    `[job ${jobId}] Requested ${currentJob.targetLeads} ${currentJob.leadFocus} lead(s) found — stopping.`
+                  );
+                }
+              }
             } else {
               rawResults.push(store);
               jobManager.addResult(jobId, store);
@@ -545,10 +581,25 @@ async function runScrapeJobInner(jobId) {
     const wasCancelled = jobManager.getJob(jobId)?.cancelled;
 
     const { unique, duplicatesRemoved } = dedupeStores(rawResults);
-    const { stores: authentic, phonesFlagged, emailsFlagged } = filterAuthenticContacts(
+    const { stores: authenticAll, phonesFlagged, emailsFlagged } = filterAuthenticContacts(
       unique,
       config.sharedContactMinDomains
     );
+
+    // Custom Query lead type: the authenticity pass above can clear a shared
+    // phone/email, so re-check each lead against the chosen section, put the
+    // focus field first (e.g. phone+email before phone-only for calling) and
+    // never return more than the requested number. Other jobs: unchanged.
+    let authentic = authenticAll;
+    let focusRemoved = 0;
+    if (job.targetLeads) {
+      const focused = sortByFocus(
+        authenticAll.filter((s) => qualifiesForFocus(s, job.leadFocus)),
+        job.leadFocus
+      ).slice(0, job.targetLeads);
+      focusRemoved = authenticAll.length - focused.length;
+      authentic = focused;
+    }
 
     // Every store found during scraping was already counted live via
     // jobManager.addResult() -> statsService.recordLeadFound() the moment
@@ -559,6 +610,9 @@ async function runScrapeJobInner(jobId) {
     // table/export once a search settles.
     if (duplicatesRemoved > 0) {
       statsService.adjustLeads(job.source, -duplicatesRemoved);
+    }
+    if (focusRemoved > 0) {
+      statsService.adjustLeads(job.source, -focusRemoved);
     }
 
     const finalStatus = wasCancelled ? 'cancelled' : 'completed';

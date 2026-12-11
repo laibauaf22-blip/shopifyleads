@@ -4,5 +4,8 @@
   "scripts": {
     "heroku-postbuild": "cd frontend && npm install && npm run build && cd ../backend && npm install && npx prisma generate",
     "start": "cd backend && npm start"
+  },
+  "engines": {
+    "node": "22.x"
   }
 }

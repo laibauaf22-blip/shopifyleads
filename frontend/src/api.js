@@ -76,6 +76,8 @@ export async function startScrape({
   productType,
   customQuery,
   rawQuery,
+  leadFocus,
+  targetLeads,
 }) {
   const { data } = await client.post('/scrape/start', {
     countryCode,
@@ -94,6 +96,10 @@ export async function startScrape({
     customQuery: customQuery || undefined,
     // Full user-edited search query from the editable preview box (optional).
     rawQuery: rawQuery || undefined,
+    // Custom Query lead type ('phone' | 'email' | 'mature') and how many
+    // leads the user wants — omitted for every other search.
+    leadFocus: leadFocus || undefined,
+    targetLeads: targetLeads || undefined,
   });
   return data;
 }
@@ -311,6 +317,25 @@ export async function getAnalyticsRecent(limit = 20) {
 // every ZIP). Used by the Progress Report's click-a-row detail popup.
 export async function getAnalyticsJobDetails(jobId) {
   const { data } = await client.get(`/analytics/jobs/${encodeURIComponent(jobId)}`);
+  return data;
+}
+
+// --- AI lead insights (Phase 7; all require a logged-in session) ---
+// Short enrichment rows for every Mature lead of a job -> { aiEnabled, items }
+export async function getJobEnrichments(jobId) {
+  const { data } = await client.get('/leads/enrichment', { params: { jobId } });
+  return data;
+}
+
+// Everything found for ONE lead (drawer) -> { aiEnabled, lead, enrichment }
+export async function getLeadEnrichment(leadId) {
+  const { data } = await client.get(`/leads/${encodeURIComponent(leadId)}/enrichment`);
+  return data;
+}
+
+// "Re-run" button: analyze this lead again
+export async function rerunLeadEnrichment(leadId) {
+  const { data } = await client.post(`/leads/${encodeURIComponent(leadId)}/enrichment/rerun`);
   return data;
 }
 
@@ -559,6 +584,9 @@ export default {
   getAnalyticsSaved,
   getAnalyticsRecent,
   getAnalyticsJobDetails,
+  getJobEnrichments,
+  getLeadEnrichment,
+  rerunLeadEnrichment,
   getSearchHistory,
   getSearchHistoryGrouped,
   trackVisit,

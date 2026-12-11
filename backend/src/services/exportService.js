@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { ENRICHMENT_COLUMNS, mapHasData, cellsForStore } from './enrichment/enrichmentExport.js';
 
 const BASE_COLUMNS = [
   { header: 'Store Name', key: 'storeName', width: 30 },
@@ -25,15 +26,44 @@ const ZIP_COLUMNS = [
 // where every row 'match'ed exports exactly as it always has, no extra
 // column. See extractors.js's checkCurrencyMatchesCountry for what these
 // verdicts mean.
+// Custom Query lead type (see leadFocusService.js): every column is still
+// exported, only the order changes so the focus contact comes right after
+// the business name (Email first for email marketing, Phone first otherwise).
+function orderColumnsForFocus(columns, leadFocus) {
+  if (leadFocus !== 'email') return columns;
+  const emailCol = columns.find((c) => c.key === 'email');
+  const rest = columns.filter((c) => c.key !== 'email');
+  const nameIdx = rest.findIndex((c) => c.key === 'storeName');
+  rest.splice(nameIdx + 1, 0, emailCol);
+  return rest;
+}
+
 const LOCATION_CHECK_COLUMN = [{ header: 'Location Check', key: 'locationCheck', width: 26 }];
 
-function addLeadsSheet(workbook, sheetName, stores, countryLabel, town, niche, mode) {
+// 1 -> A, 26 -> Z, 27 -> AA ...
+function columnLetter(n) {
+  let s = '';
+  let x = n;
+  while (x > 0) {
+    const r = (x - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    x = Math.floor((x - 1) / 26);
+  }
+  return s;
+}
+
+function addLeadsSheet(workbook, sheetName, stores, countryLabel, town, niche, mode, leadFocus = null, enrichmentMap = null) {
   const includeZipColumns = stores.some((s) => s.discoveryZip || (s.discoveryZips && s.discoveryZips.length));
   const includeLocationCheckColumn = stores.some((s) => s.locationMatch === 'uncertain');
+  const includeEnrichmentColumns = mapHasData(enrichmentMap);
   const columns = [
-    ...BASE_COLUMNS,
+    ...orderColumnsForFocus(BASE_COLUMNS, leadFocus),
     ...(includeZipColumns ? ZIP_COLUMNS : []),
     ...(includeLocationCheckColumn ? LOCATION_CHECK_COLUMN : []),
+    // Phase 8: AI insight columns — only when at least one lead of this job
+    // was actually enriched, so an export without insights looks exactly as
+    // it always has (no empty extra columns).
+    ...(includeEnrichmentColumns ? ENRICHMENT_COLUMNS : []),
   ];
 
   const sheet = workbook.addWorksheet(sheetName);
@@ -58,7 +88,10 @@ function addLeadsSheet(workbook, sheetName, stores, countryLabel, town, niche, m
       ? `${store.phoneNumber} (other country — not a confirmed ${countryLabel || 'target-country'} number)`
       : store.phoneNumber;
 
+    const insight = includeEnrichmentColumns ? cellsForStore(enrichmentMap, store) : null;
+
     sheet.addRow({
+      ...(insight || {}),
       storeName: store.storeName,
       websiteUrl: store.websiteUrl,
       phoneNumber,
@@ -73,7 +106,16 @@ function addLeadsSheet(workbook, sheetName, stores, countryLabel, town, niche, m
     });
   });
 
-  const lastCol = String.fromCharCode('A'.charCodeAt(0) + columns.length - 1);
+  // Long AI text (drawbacks, pitch points...) wraps inside its cell instead of
+  // running off to the right.
+  if (includeEnrichmentColumns) {
+    ENRICHMENT_COLUMNS.forEach((col) => {
+      sheet.getColumn(col.key).alignment = { vertical: 'top', wrapText: true };
+    });
+  }
+
+  // More than 26 columns would need "AA", "AB"... — build the letter properly.
+  const lastCol = columnLetter(columns.length);
   sheet.autoFilter = { from: 'A1', to: `${lastCol}1` };
   return sheet;
 }
@@ -81,7 +123,7 @@ function addLeadsSheet(workbook, sheetName, stores, countryLabel, town, niche, m
 // mode: "numbers" (default) exports only rows with a found phone number;
 // "all" exports every scraped row, "Not found" phone/email included.
 export async function buildExcelBuffer(stores, searchMeta = {}, sheetTitle = 'Shopify Leads', mode = 'numbers') {
-  const { countryName = '', countryCode = '', town = '', productType = '' } = searchMeta;
+  const { countryName = '', countryCode = '', town = '', productType = '', leadFocus = null, enrichmentMap = null } = searchMeta;
 
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Shopify Leads Scraper';
@@ -89,7 +131,7 @@ export async function buildExcelBuffer(stores, searchMeta = {}, sheetTitle = 'Sh
 
   const countryLabel = [countryName, countryCode].filter(Boolean).join(' ');
 
-  addLeadsSheet(workbook, sheetTitle || 'Shopify Leads', stores, countryLabel, town, productType, mode);
+  addLeadsSheet(workbook, sheetTitle || 'Shopify Leads', stores, countryLabel, town, productType, mode, leadFocus, enrichmentMap);
 
   const buffer = await workbook.xlsx.writeBuffer();
   return buffer;
